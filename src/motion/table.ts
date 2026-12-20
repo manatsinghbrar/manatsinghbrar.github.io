@@ -71,6 +71,15 @@ function initTable(root: HTMLElement) {
   }
 
   input.addEventListener('input', () => search(input.value));
+  // "/" jumps to the search, as in most consoles. Not while typing in another field.
+  const onSlash = (e: KeyboardEvent) => {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || !input.isConnected) return;
+    if ((e.target as Element | null)?.closest?.('input, textarea, select, [contenteditable]')) return;
+    e.preventDefault();
+    input.focus();
+  };
+  document.addEventListener('keydown', onSlash);
+  document.addEventListener('astro:before-swap', () => document.removeEventListener('keydown', onSlash), { once: true });
 
   // ── Sort ───────────────────────────────────────────────────────────────────────────────
   const headers = [...root.querySelectorAll<HTMLElement>('th[data-sort-col]')];

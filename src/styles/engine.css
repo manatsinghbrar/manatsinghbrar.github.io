@@ -72,6 +72,10 @@ p { text-wrap: pretty; }
 .motion .is-in { opacity: 1; transform: none; }
 .motion [data-split].is-in { clip-path: inset(-0.5em); }
 .motion .is-instant { transition: none; }
+/* Printing (or saving as PDF) never scrolls, so unrevealed blocks would print blank. */
+@media print {
+  .motion [data-reveal], .motion [data-split] { opacity: 1; transform: none; clip-path: none; transition: none; }
+}
 
 /* Table sort (src/motion/table.ts): rows slide to their new order. */
 .is-sorting::view-transition-group(*) { animation-duration: 0.6s; animation-timing-function: var(--ease-out); }
@@ -84,5 +88,8 @@ p { text-wrap: pretty; }
 .curtain__expand { position: absolute; inset: 0; background: var(--c-surface); visibility: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
+  /* The reduced-motion transition fades the whole curtain: fade through the page colour, not ink. */
+  #curtain { background: var(--c-bg); }
+  .curtain__rows { display: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

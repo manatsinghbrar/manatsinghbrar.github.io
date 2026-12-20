@@ -12,3 +12,6 @@ probe.html
 
 # Local session handoff notes — not part of the public repo.
 handoff/
+
+# Before/after screenshots from design passes, local only.
+ss/

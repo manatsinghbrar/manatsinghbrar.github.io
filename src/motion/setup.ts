@@ -35,12 +35,31 @@ function rememberRow(e: MouseEvent) {
 }
 
 // Whole-row click for the work table: forwards to the title link so the router and expand run.
+// Cmd/Ctrl-click and middle-click on the rest of the row open the case in a new tab, like the link.
 function openRow(e: MouseEvent) {
-  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const target = e.target as Element | null;
   if (!target?.closest || target.closest('a')) return;
   if (!(getSelection()?.isCollapsed ?? true)) return; // let people select text in a row
-  target.closest('tr[data-row]')?.querySelector<HTMLAnchorElement>('a[data-row-link]')?.click();
+  const link = target.closest('tr[data-row]')?.querySelector<HTMLAnchorElement>('a[data-row-link]');
+  if (!link) return;
+  const newTab = e.button === 1 || (e.button === 0 && (e.metaKey || e.ctrlKey));
+  if (newTab) window.open(link.href, '_blank', 'noopener');
+  else if (e.button === 0 && !e.shiftKey && !e.altKey) link.click();
+}
+
+// Hero "Copy email": for visitors whose mail client is webmail, where mailto goes nowhere.
+async function copyEmail(e: MouseEvent) {
+  const button = (e.target as Element | null)?.closest?.<HTMLButtonElement>('[data-copy-email]');
+  if (!button) return;
+  const label = 'Copy email';
+  try {
+    await navigator.clipboard.writeText(button.dataset.copyEmail ?? '');
+    button.textContent = 'Copied';
+  } catch {
+    button.textContent = button.dataset.copyEmail ?? label; // clipboard blocked: show it to copy by hand
+    return;
+  }
+  setTimeout(() => { button.textContent = label; }, 2000);
 }
 
 function takeRow() {
@@ -218,6 +237,8 @@ export function setupMotion() {
   setTransition(rowsTransition);
   document.addEventListener('click', rememberRow, { capture: true });
   document.addEventListener('click', openRow);
+  document.addEventListener('auxclick', openRow);
+  document.addEventListener('click', copyEmail);
   document.addEventListener('astro:before-preparation', (e) => {
     nav = { from: here, to: e.to.pathname };
     traversing = e.navigationType === 'traverse';

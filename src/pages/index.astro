@@ -16,15 +16,16 @@ const [, tail = '', after = ''] = /^([^\s]*)(.*)$/s.exec(rest) ?? [];
     <div class="hero__top">
       <div>
         <h1 class="hero__title" id="hero-title" data-split="lines" data-intro>
-          {site.name}, frontend engineer
+          {site.name}
         </h1>
         <p class="hero__meta" data-reveal="fade" data-intro data-delay="0.2">
-          {site.title} at {site.employer}. 3+ years of React and TypeScript.
+          {site.level} frontend engineer. Senior software engineer at {site.employer}, 3+ years of React and TypeScript.
         </p>
       </div>
       <div class="hero__ctas" data-reveal="fade" data-intro data-delay="0.3">
         <a class="cta" href={`mailto:${site.email}`}><span>Email me</span><span class="cta__arrow" aria-hidden="true">→</span></a>
         <a class="cta cta--quiet" href={site.cv} target="_blank" rel="noopener noreferrer" data-astro-prefetch="false"><span>Resume<span class="sr-only"> (opens in a new tab)</span></span><span class="cta__arrow" aria-hidden="true">↗</span></a>
+        <button type="button" class="copy-email" data-copy-email={site.email}>Copy email</button>
       </div>
     </div>
     <p class="hero__statement" data-split="lines" data-intro data-delay="0.1">
@@ -82,7 +83,7 @@ const [, tail = '', after = ''] = /^([^\s]*)(.*)$/s.exec(rest) ?? [];
                 <span class="career-row__role">{c.role}</span>
                 <span class="career-row__org">{site.employer}</span>
               </td>
-              <td class="c-scope" role="cell">{c.text}</td>
+              <td class="c-scope" role="cell"><span class="measure">{c.text}</span></td>
             </tr>
           ))}
         </tbody>

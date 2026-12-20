@@ -2,7 +2,7 @@
 // The work index as a real data table. Reads, sorts by source order and links without JS;
 // src/motion/table.ts adds sorting and the search highlight.
 // [data-hl] marks cells whose text the search may highlight: each holds plain text only.
-import { cases, levelRank } from '../data/site';
+import { cases, levelRank, whenOf } from '../data/site';
 
 const pad = (i: number) => String(i + 1).padStart(2, '0');
 const topLevel = (levels: (keyof typeof levelRank)[]) => Math.max(...levels.map((l) => levelRank[l]));
@@ -10,7 +10,7 @@ const sortable = [
   { key: 'index', label: '#', name: 'Number', className: 'c-num' },
   { key: 'title', label: 'Work', className: 'c-work' },
   { key: 'area', label: 'Area', className: 'c-area' },
-  { key: 'level', label: 'Level', className: 'c-level' },
+  { key: 'level', label: 'When', className: 'c-level' },
 ];
 ---
 <div class="work-table" data-table-root>
@@ -22,11 +22,13 @@ const sortable = [
         type="search"
         data-search
         placeholder="Search work, e.g. TypeScript"
+        aria-keyshortcuts="/"
         maxlength="40"
         autocomplete="off"
         spellcheck="false"
         aria-describedby="table-count"
       />
+      <kbd class="search__key" aria-hidden="true">/</kbd>
     </label>
     <p class="table-count" id="table-count" data-count role="status" aria-live="polite">{cases.length} rows</p>
   </div>
@@ -64,9 +66,10 @@ const sortable = [
                 <span class="row__arrow" aria-hidden="true">→</span>
               </a>
               <span class="row__stack" data-hl>{c.stack.join('\u00a0· ')}</span>
+              <span class="row__result">{c.result}</span>
             </td>
             <td class="c-area" data-hl>{c.area}</td>
-            <td class="c-level" data-hl>{c.levels.join(', ')}</td>
+            <td class="c-level" data-hl>{whenOf(c.levels)}</td>
             <td class="c-result" data-hl>{c.result}</td>
           </tr>
         ))}

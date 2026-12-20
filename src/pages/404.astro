@@ -1,13 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
+import { cases } from '../data/site';
 ---
 <Base title="Not found" description="This page does not exist." noindex>
   <section class="missing wrap" aria-labelledby="missing-title">
     <h1 class="missing__title" id="missing-title" data-split="lines" data-intro>0 rows match.</h1>
     <div class="work-table">
       <div class="table-tools">
-        <p class="search search--static"><span class="missing__query" data-missing-path>this path</span></p>
-        <p class="table-count">0 of 0 rows match</p>
+        <p class="missing__query"><span class="sr-only">Searched for </span><span data-missing-path>this path</span></p>
+        <p class="table-count">0 of {cases.length} rows match</p>
       </div>
       <div class="table-frame">
         <table>
@@ -17,7 +18,7 @@ import Base from '../layouts/Base.astro';
               <th scope="col" class="c-num">#</th>
               <th scope="col" class="c-work">Work</th>
               <th scope="col" class="c-area">Area</th>
-              <th scope="col" class="c-level">Level</th>
+              <th scope="col" class="c-level">When</th>
               <th scope="col" class="c-result">Result</th>
             </tr>
           </thead>

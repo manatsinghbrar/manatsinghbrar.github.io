@@ -27,7 +27,8 @@ export type Case = {
 export const site = {
   name: 'Manat Singh Brar',
   role: 'Frontend engineer',
-  title: 'Senior software engineer, frontend',
+  title: 'Senior software engineer, frontend', // the real job title (structured data, Career)
+  level: 'SDE 2', // the market level of that title, led with in the hero (matches `seeking`)
   employer: 'Privafy',
   url: 'https://manatsinghbrar.pages.dev',
   city: 'Bangalore',
@@ -44,6 +45,14 @@ export const site = {
 };
 
 export const levelRank: Record<Level, number> = { Intern: 0, Engineer: 1, Senior: 2 };
+
+// Years each level ran (the Career dates below). A case's "When" spans its first level's start
+// to its last level's end, so it is derived, never typed by hand.
+const levelYears: Record<Level, [string, string]> = { Intern: ['2022', '23'], Engineer: ['2023', '26'], Senior: ['2026', 'now'] };
+export const whenOf = (levels: Level[]) => {
+  const sorted = [...levels].sort((a, b) => levelRank[a] - levelRank[b]);
+  return `${levelYears[sorted[0]][0]}–${levelYears[sorted[sorted.length - 1]][1]}`;
+};
 
 export const cases: Case[] = [
   {
@@ -283,7 +292,7 @@ export const cases: Case[] = [
 export const record = [
   { value: '2,300+', label: 'commits since 2022' },
   { value: '950+', label: 'Jira tickets delivered' },
-  { value: '200', label: 'of them High or Critical' },
+  { value: '200', label: 'High or Critical, of the 950+' },
   { value: '100+', label: 'hotfixes shipped to enterprise customers' },
   { value: '66', label: 'screens on the table I wrote' },
   { value: '2', label: 'SPOT awards' },

@@ -107,12 +107,12 @@ and transitions.
 ```
 HOME
 ┌ name ──────────── Work  Track record  About  Contact ────── Bangalore 21:14 ┐
-│ Senior software engineer, frontend. Privafy.                                │
+│ SDE 2 frontend engineer. Senior software engineer at Privafy.               │
 │ I build the frontend security analysts                                      │  statement, t-xl, cols 1-10
 │ work in all day, and keep it fast.                                          │
-│ [search work…]                           sort: Area  Result  Level          │
-│ ┌ # │ Work                  │ Area        │ Level   │ Result            ┐   │  index table (signature)
-│ │ 01│ The 10 MB bundle      │ Performance │ SDE     │ 10.4 MB → 390 KB  │   │
+│ [search work…]                           sort: Area  Result  When           │
+│ ┌ # │ Work                  │ Area        │ When    │ Result            ┐   │  index table (signature)
+│ │ 01│ The 10 MB bundle      │ Performance │ 2023–26 │ 10.4 MB → 390 KB  │   │
 │ │ …                                                                     │   │
 └──────────────────────────────────────────────────────────────────────────────┘
 TRACK RECORD   the table's summary row: 6 cells in one frame, mono label over figure  data / facts

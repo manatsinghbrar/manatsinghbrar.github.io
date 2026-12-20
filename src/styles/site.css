@@ -207,7 +207,16 @@ html:not(.js) .theme-toggle { display: none; }
 .cta__arrow { transition: transform var(--hover) var(--ease-out); }
 /* Quiet: no fill, but a real control edge. --c-line (1.4:1) read as unfinished next to the ink
    button; --c-line-strong is the search field's edge (3.4:1, meets the 3:1 non-text minimum). */
-.cta--quiet { border-color: var(--c-line-strong); background: transparent; }
+.cta--quiet { background: transparent; } /* ink edge like the primary; no white fill tells them apart */
+/* Utility control beside the CTAs: copies the address for webmail users (mailto goes nowhere). */
+.copy-email {
+  align-self: center;
+  padding: 0.35em 0;
+  color: var(--c-muted);
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(100% - 0.2em) / 0% 1px;
+  transition: color var(--hover) var(--ease-out), background-size var(--hover) var(--ease-out);
+}
+html:not(.js) .copy-email { display: none; }
 .cta--dark {
   border-color: color-mix(in srgb, var(--c-finale-fg) 40%, transparent);
   background: transparent;
@@ -259,16 +268,17 @@ html:not(.js) .theme-toggle { display: none; }
 /* ── Section heads ──────────────────────────────────────────────────────────────────────── */
 
 .section-head {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
   align-items: baseline;
-  justify-content: space-between;
   gap: 0.5rem var(--gutter);
   padding-top: 1.25rem;
   border-top: 1px solid var(--c-ink);
   margin-bottom: 1.75rem;
 }
-.section-head__note { color: var(--c-muted); max-width: 46ch; }
+.section-head > .h-l { grid-column: 1 / 4; }
+/* The note hangs on the col-4 line, next to its heading, not across the page from it. */
+.section-head__note { grid-column: 4 / -1; color: var(--c-muted); max-width: 46ch; }
 /* Sections after Work open on the hairline (the ink rule stays Work's alone). */
 .section-head--light { border-top-color: var(--c-line); }
 
@@ -309,6 +319,21 @@ html:not(.js) .theme-toggle { display: none; }
   outline-offset: 2px;
   transition: border-color var(--hover) var(--ease-out);
 }
+.search__key {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  translate: 0 -50%;
+  padding: 0 0.45em;
+  border: 1px solid var(--c-line-strong);
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  color: var(--c-muted);
+  pointer-events: none;
+}
+/* Keyboard hint only where a keyboard is likely, and out of the way once typing starts. */
+@media (hover: none) { .search__key { display: none; } }
+.search:focus-within .search__key { display: none; }
 .search input::placeholder { color: var(--c-muted); opacity: 1; }
 .search input:focus { border-color: var(--c-ink); }
 .search input::-webkit-search-cancel-button { cursor: pointer; }
@@ -405,6 +430,7 @@ html.js .row[data-row] { cursor: pointer; }
 }
 /* Misses stay readable: titles at 0.45 are 3.1:1, the large-text minimum (0.28 was 1.9:1). */
 .row.is-dim { opacity: 0.45; }
+.row__result { display: none; } /* phones only: shown under the title in place of the column */
 
 /* Hit flood: each cell fills in turn, so the colour reads as one sweep from the left. */
 .row td {
@@ -429,7 +455,9 @@ mark {
 @media (max-width: 760px) {
   .work-table .c-area, .work-table .c-level { display: none; }
   .c-num { width: 2.75rem; }
-  .c-result { width: 32%; font-size: var(--t-xs); }
+  /* Result moves under the title: as a 32% column it broke into fragments ("10.4 MB → / 390 KB"). */
+  .work-table .c-result { display: none; }
+  .row__result { display: block; margin-top: 0.4rem; font-family: var(--f-mono); font-size: var(--t-xs); font-weight: 500; }
 }
 /* Without hover, rows still need a disclosure cue: the arrow shows at rest. */
 @media (hover: none) {
@@ -528,7 +556,7 @@ mark {
   font-size: var(--t-xs);
   color: var(--c-muted);
 }
-.c-scope { max-width: 62ch; }
+.measure { display: block; max-width: 54ch; } /* table cells ignore max-width; ~75 characters of Supreme */
 .career-row td {
   background: linear-gradient(var(--c-hit), var(--c-hit)) no-repeat 0 0 / 0% 100%;
   transition: background-size var(--hover) var(--ease-out), color var(--hover) var(--ease-out);
@@ -570,7 +598,7 @@ mark {
 }
 .about__facts { grid-column: 1 / 4; grid-row: 2; display: grid; gap: 1.25rem; }
 .about__fact dt { font-size: var(--t-s); color: var(--c-muted); }
-.about__fact dd { font-size: var(--t-s); }
+.about__fact dd { font-size: var(--t-body); } /* body size: CGPA 9.98 is a top recruiter signal */
 
 /* ── Stack ──────────────────────────────────────────────────────────────────────────────── */
 
@@ -595,8 +623,7 @@ mark {
   gap: 0.3rem 0;
   padding: 0;
   list-style: none;
-  font-family: var(--f-mono);
-  font-size: var(--t-s);
+  font-size: var(--t-body); /* Supreme: mono stays inside the table and figures (DESIGN.md) */
 }
 /* The separator trails its item, so a wrapped line never starts with a dot. */
 .stack__group li:not(:last-child)::after { content: '·'; padding-inline: 0.6em; color: var(--c-muted); }
@@ -700,10 +727,12 @@ mark {
 .case__figure { grid-column: 4 / -1; }
 .case__section { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: baseline; }
 .case__heading { grid-column: 1 / 4; font-size: var(--t-m); font-weight: 500; letter-spacing: -0.01em; }
-.case__text { grid-column: 4 / 11; display: grid; gap: 1em; max-width: 64ch; }
+.case__text { grid-column: 4 / 11; display: grid; gap: 1em; max-width: 54ch; } /* ~75 characters */
 
 .case-next { padding-top: clamp(5rem, 3rem + 8vh, 9rem); padding-bottom: clamp(5rem, 3rem + 8vh, 9rem); }
 .case-next__label { font-size: var(--t-s); color: var(--c-muted); margin-bottom: 0.75rem; }
+.case-next__more { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem var(--gutter); margin-top: 1.25rem; }
+.case-next__more .case-back { font-size: var(--t-s); }
 .case-next__row {
   position: relative;
   display: grid;
@@ -763,8 +792,13 @@ mark {
 }
 .sw--to { background: var(--c-hit); }
 
-/* The square is at most 30rem: the card hugs it instead of leaving half the row blank. */
-.fig--area { max-width: calc(30rem + 2 * clamp(1.25rem, 0.8rem + 2vw, 2.5rem) + 2px); }
+/* The square (at most 30rem) with its key set large beside it, so the card fills the row. */
+.fig--area { display: grid; grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); gap: var(--gutter); align-items: end; }
+.fig--area .fig-legend { flex-direction: column; gap: 1rem; margin-top: 0; font-size: var(--t-s); }
+@media (max-width: 760px) {
+  .fig--area { grid-template-columns: minmax(0, 1fr); }
+  .fig--area .fig-legend { font-size: var(--t-xs); }
+}
 .fig-area { position: relative; width: min(30rem, 100%); aspect-ratio: 1; }
 .fig-area__from { position: absolute; inset: 0; border: 1px solid var(--c-ink); }
 .fig-area__to {
@@ -888,11 +922,7 @@ mark {
   line-height: 1;
   margin-bottom: 2.5rem;
 }
-.search--static {
-  padding: 0.75rem 1.1rem;
-  border: 1px solid var(--c-ink);
-  border-radius: var(--pill);
-  background: var(--c-surface);
+.missing__query {
   font-family: var(--f-mono);
   font-size: var(--t-s);
   overflow-wrap: anywhere;
@@ -917,6 +947,7 @@ mark {
     grid-row: auto;
   }
   .about__text { font-size: var(--t-body); }
+  .section-head > .h-l, .section-head__note { grid-column: 1 / -1; }
   .stack__title { margin-bottom: 1.5rem; }
   .case-head__meta > div, .case-head__meta > div:first-child { grid-column: span 6; }
   .case-head__meta > .case-head__stack { grid-column: 1 / -1; }
@@ -1007,7 +1038,7 @@ mark {
 .case-back { display: inline-block; padding-block: 0.35em; }
 .header__name { transition: color var(--hover) var(--ease-out); }
 @media (hover: hover) {
-  .case-back:hover, .theme-toggle:hover { color: var(--c-ink); background-size: 100% 1px; }
+  .case-back:hover, .theme-toggle:hover, .copy-email:hover { color: var(--c-ink); background-size: 100% 1px; }
   .header__name:hover { color: var(--c-muted); }
 }
-.case-back:focus-visible, .theme-toggle:focus-visible { color: var(--c-ink); background-size: 100% 1px; }
+.case-back:focus-visible, .theme-toggle:focus-visible, .copy-email:focus-visible { color: var(--c-ink); background-size: 100% 1px; }

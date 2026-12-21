@@ -1,12 +1,17 @@
 ---
 import { site } from '../data/site';
+import { articles } from '../data/writing';
 
 // Section links are in-page anchors on the home page and point home from everywhere else.
 const home = Astro.url.pathname === '/';
 const href = (id: string) => (home ? `#${id}` : `/#${id}`);
 const onCase = Astro.url.pathname.startsWith('/work/');
+const onWriting = Astro.url.pathname.startsWith('/writing/');
+// Writing is its own page, so its link is a path; it only appears once an article is published.
+const hasWriting = (await articles()).length > 0;
 const nav = [
   { id: 'work', label: 'Work' },
+  ...(hasWriting ? [{ id: 'writing', label: 'Writing', path: '/writing/' }] : []),
   { id: 'record', label: 'Track record' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
@@ -26,7 +31,12 @@ const nav = [
       <ul role="list">
         {nav.map((n) => (
           <li>
-            <a class:list={['nav-link', { 'is-current': onCase && n.id === 'work' }]} href={href(n.id)} data-nav={n.id}>
+            <a
+              class:list={['nav-link', { 'is-current': (onCase && n.id === 'work') || (onWriting && n.id === 'writing') }]}
+              href={'path' in n ? n.path : href(n.id)}
+              data-nav={n.id}
+              aria-current={onWriting && n.id === 'writing' ? 'page' : undefined}
+            >
               {n.label}
             </a>
           </li>

@@ -1,0 +1,72 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { articles, formatDate, readMinutes, type Article } from '../../data/writing';
+
+export const getStaticPaths = (async () => {
+  const all = await articles();
+  return all.map((a, i) => ({ params: { slug: a.id }, props: { a, next: all.length > 1 ? all[(i + 1) % all.length] : null } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  a: Article;
+  next: Article | null;
+}
+const { a, next } = Astro.props;
+const { Content } = await render(a);
+const iso = (d?: Date) => d?.toISOString().slice(0, 10);
+---
+<Base
+  title={a.data.title}
+  description={a.data.description}
+  image={a.data.image}
+  article={{ published: a.data.date, modified: a.data.updated }}
+  noindex={a.data.draft}
+>
+  <!-- A reader arriving from a feed gets the text at once: no intro or scroll reveals here. -->
+  <article class="post">
+    <div class="post-progress" aria-hidden="true"></div>
+    <header class="case-head post-head">
+      <div class="wrap">
+        <a class="case-back" href="/writing/" data-astro-prefetch="viewport">← All writing</a>
+        <div class="case-head__row">
+          <h1 class="case-head__title post-head__title">{a.data.title}</h1>
+        </div>
+        <dl class="case-head__meta">
+          <div>
+            <dt>{a.data.draft ? 'Status' : 'Published'}</dt>
+            <dd>{a.data.date ? <time datetime={iso(a.data.date)}>{formatDate(a.data.date)}</time> : 'Draft, not published'}</dd>
+          </div>
+          {a.data.updated && (
+            <div><dt>Updated</dt><dd><time datetime={iso(a.data.updated)}>{formatDate(a.data.updated)}</time></dd></div>
+          )}
+          <div><dt>Read</dt><dd>{readMinutes(a.body)} min</dd></div>
+        </dl>
+      </div>
+    </header>
+
+    <div class="wrap post__body">
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    <nav class="wrap case-next" aria-label="More writing">
+      {next && (
+        <>
+          <p class="case-next__label">Next article</p>
+          <a class="case-next__row post-next__row" href={`/writing/${next.id}/`} data-row-link data-row data-astro-prefetch="viewport">
+            <span class="case-next__title">{next.data.title}</span>
+            <span class="case-next__result">{readMinutes(next.body)} min</span>
+            <span class="row__arrow" aria-hidden="true">→</span>
+          </a>
+        </>
+      )}
+      <p class="case-next__more">
+        <a class="case-back" href="/writing/">All writing</a>
+        <a class="case-back" href="/#work">See the work</a>
+      </p>
+    </nav>
+  </article>
+</Base>

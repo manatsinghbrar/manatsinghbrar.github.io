@@ -15,3 +15,13 @@ handoff/
 
 # Before/after screenshots from design passes, local only.
 ss/
+
+# Article drafts and source notes (Notion export), local only.
+article-docs/
+
+# Article files stay local while they are drafts (the repo is public). To publish one,
+# set a date and draft: false, then `git add -f src/content/writing/<slug>.md`.
+src/content/writing/
+
+# Astro's generated types, content cache and dev logs.
+.astro/

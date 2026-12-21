@@ -1,0 +1,47 @@
+---
+// Articles in the work table's language: Date / Title / Read, same row flood and row-to-page
+// expand (data-row + data-row-link, handled by src/motion/setup.ts). No sort or search: a
+// handful of rows in date order needs neither.
+import { formatDate, readMinutes, type Article } from '../data/writing';
+
+interface Props {
+  items: Article[];
+  caption: string;
+}
+const { items, caption } = Astro.props;
+---
+<div class="work-table writing-table">
+  <div class="table-frame">
+    <table>
+      <caption class="sr-only">{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="c-date">Date</th>
+          <th scope="col" class="c-work">Article</th>
+          <th scope="col" class="c-read">Read</th>
+        </tr>
+      </thead>
+      <tbody>
+        {items.length === 0 && (
+          <tr class="row--empty"><td colspan="3">No articles published yet.</td></tr>
+        )}
+        {items.map((a) => (
+          <tr class="row" data-row>
+            <td class="c-date">
+              {a.data.date ? <time datetime={a.data.date.toISOString().slice(0, 10)}>{formatDate(a.data.date)}</time> : formatDate()}
+            </td>
+            <td class="c-work">
+              <a class="row__link" href={`/writing/${a.id}/`} data-row-link data-astro-prefetch="viewport">
+                <span class="row__title">{a.data.title}</span>
+                <span class="row__arrow" aria-hidden="true">→</span>
+              </a>
+              <span class="row__stack writing-table__desc">{a.data.description}</span>
+              <span class="row__result">{formatDate(a.data.date)} · {readMinutes(a.body)} min read</span>
+            </td>
+            <td class="c-read">{readMinutes(a.body)} min</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>

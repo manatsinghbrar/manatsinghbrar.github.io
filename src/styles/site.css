@@ -206,7 +206,7 @@ html:not(.js) .theme-toggle { display: none; }
 .cta > span:first-child { transition: transform var(--hover) var(--ease-out); }
 .cta__arrow { transition: transform var(--hover) var(--ease-out); }
 /* Quiet: no fill, but a real control edge. --c-line (1.4:1) read as unfinished next to the ink
-   button; --c-line-strong is the search field's edge (3.4:1, meets the 3:1 non-text minimum). */
+   button, so it keeps the ink border inherited from .cta. */
 .cta--quiet { background: transparent; } /* ink edge like the primary; no white fill tells them apart */
 /* Utility control beside the CTAs: copies the address for webmail users (mailto goes nowhere). */
 .copy-email {
@@ -263,7 +263,6 @@ html:not(.js) .copy-email { display: none; }
   background: linear-gradient(var(--c-hit), var(--c-hit)) no-repeat 0 55% / 100% 0.98em;
 }
 .hero__ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.nowrap { white-space: nowrap; }
 
 /* ── Section heads ──────────────────────────────────────────────────────────────────────── */
 
@@ -428,8 +427,9 @@ html.js .row[data-row] { cursor: pointer; }
   font-size: var(--t-xs);
   color: var(--c-muted);
 }
-/* Misses stay readable: titles at 0.45 are 3.1:1, the large-text minimum (0.28 was 1.9:1). */
-.row.is-dim { opacity: 0.45; }
+/* Misses dim by colour, not opacity: every cell drops to muted (6.7:1 light and dark), where
+   opacity 0.45 left small mono text at 2.0:1. Hover/focus/active flood rules come later and win. */
+.row.is-dim td { color: var(--c-muted); }
 .row__result { display: none; } /* phones only: shown under the title in place of the column */
 
 /* Hit flood: each cell fills in turn, so the colour reads as one sweep from the left. */
@@ -598,7 +598,7 @@ mark {
 }
 .about__facts { grid-column: 1 / 4; grid-row: 2; display: grid; gap: 1.25rem; }
 .about__fact dt { font-size: var(--t-s); color: var(--c-muted); }
-.about__fact dd { font-size: var(--t-body); } /* body size: CGPA 9.98 is a top recruiter signal */
+.about__fact dd { font-size: var(--t-body); text-wrap: pretty; } /* body size: CGPA 9.98 is a top recruiter signal */
 
 /* ── Stack ──────────────────────────────────────────────────────────────────────────────── */
 
@@ -936,6 +936,150 @@ mark {
 }
 .missing__cta { margin-top: 2rem; }
 
+/* ── Writing ────────────────────────────────────────────────────────────────────────────── */
+
+/* Index and home block: the work table's cells, three columns. */
+.writing { padding-bottom: clamp(5rem, 3rem + 8vh, 9rem); }
+.writing__head { padding-top: clamp(2.5rem, 1.5rem + 5vh, 5rem); }
+.writing-table .c-date { width: 9rem; color: var(--c-muted); white-space: nowrap; }
+.writing-table .c-read { width: 6rem; white-space: nowrap; }
+.writing-table__desc { max-width: 62ch; font-family: var(--f-body); font-size: var(--t-s); line-height: 1.45; }
+.row:hover .writing-table__desc { color: var(--c-on-hit); }
+.row:hover .c-date { color: var(--c-on-hit); }
+.section-head__note .case-back { margin-left: 0.4em; color: var(--c-ink); }
+
+/* Article page: a Read surface. The case header carries title and meta; the text hangs on the
+   col-4 line at ~70 characters, set a step larger than the site body for long reading. */
+.post-head__title { font-size: clamp(2rem, 1.2rem + 3.2vw, 4.25rem); letter-spacing: -0.03em; line-height: 1.02; }
+.post-head .case-head__meta > div:first-child { grid-column: 4 / span 3; }
+/* Less air above the title than a case page: feed arrivals should see text on the first screen. */
+.post-head .case-head__row { margin-top: clamp(1.75rem, 1rem + 3vh, 3.5rem); }
+.post__body { padding-top: clamp(2.5rem, 1.5rem + 4vh, 4.5rem); }
+.prose {
+  max-width: 34em; /* em, not ch: Supreme's "0" is wider than its average glyph */
+  margin-left: calc((100% + var(--gutter)) / 4); /* col-4 hang line of the 12-column grid */
+  font-size: 1.1875rem;
+  line-height: 1.6;
+}
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 {
+  margin-top: 2.4em;
+  font-size: var(--t-m);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+.prose h3 {
+  margin-top: 2em;
+  font-size: 1.1875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+.prose h2 + *, .prose h3 + * { margin-top: 0.6em; }
+.prose strong { font-weight: 500; }
+.prose ul, .prose ol { padding-left: 1.25em; }
+.prose li + li { margin-top: 0.45em; }
+.prose li::marker { color: var(--c-muted); }
+.prose ol > li::marker { font-family: var(--f-mono); font-size: 0.85em; }
+/* Inline links: an underline at rest that rises into a hit band (DESIGN.md treatment). */
+.prose a {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 100% 1px;
+  transition: background-size var(--hover) var(--ease-out), color var(--hover) var(--ease-out);
+}
+.prose a:focus-visible { background-image: linear-gradient(var(--c-hit), var(--c-hit)); background-size: 100% 100%; color: var(--c-on-hit); }
+@media (hover: hover) {
+  .prose a:hover { background-image: linear-gradient(var(--c-hit), var(--c-hit)); background-size: 100% 100%; color: var(--c-on-hit); }
+}
+/* Code is data, so mono is honest here. No syntax colours (palette rule). */
+.prose code { font-family: var(--f-mono); font-size: 0.84em; overflow-wrap: anywhere; }
+.prose :not(pre) > code { padding: 0.08em 0.3em; background: var(--c-surface); border: 1px solid var(--c-line); }
+.prose pre {
+  margin-top: 1.4em;
+  padding: 1.1rem clamp(0.9rem, 0.6rem + 1vw, 1.4rem);
+  overflow-x: auto;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-top-color: var(--c-ink);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  tab-size: 2;
+}
+.prose pre code { font-size: 0.84rem; overflow-wrap: normal; }
+/* Tables read like the work table: mono cells, ink rule under the header, scroll on phones. */
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-family: var(--f-mono);
+  font-size: var(--t-s);
+  font-variant-numeric: tabular-nums;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+}
+.prose th, .prose td { padding: 0.65rem 0.9rem; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--c-line); }
+.prose th { font-size: var(--t-xs); font-weight: 500; color: var(--c-muted); border-bottom-color: var(--c-ink); white-space: nowrap; }
+.prose tr:last-child td { border-bottom: 0; }
+.prose hr { margin-block: 3em 0; border: 0; border-top: 1px solid var(--c-line); }
+/* The closing bio line after the rule. */
+.prose hr + p { max-width: 36em; margin-top: 1.25em; color: var(--c-muted); font-size: 1.0625rem; } /* smaller text: own measure */
+.prose hr + p em { font-style: normal; }
+/* Doubled class: the case page's phone rule (.case-next__row, 2.75rem number column) comes later
+   in this file and squeezed the title to one word a line. */
+.case-next__row.post-next__row { grid-template-columns: minmax(0, 1fr) auto auto; }
+/* Sideways swipes on code and tables scroll them, never the in-app browser's back gesture. */
+.prose pre, .prose table { overscroll-behavior-x: contain; }
+
+/* Reading progress: a 2 px ink line under the header that fills like a table row. Pure CSS
+   (scroll-driven animation); browsers without it show nothing. */
+.post-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  .post-progress {
+    display: block;
+    position: fixed;
+    inset: var(--header-h) 0 auto;
+    z-index: calc(var(--z-header) - 1); /* under the phone menu panel, over the text */
+    height: 2px;
+    background: var(--c-ink);
+    transform-origin: left;
+    transform: scaleX(0);
+    animation: post-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes post-progress { to { transform: scaleX(1); } }
+
+@media (max-width: 760px) {
+  .prose { margin-left: 0; font-size: 1.125rem; }
+  .prose h2 { font-size: 1.375rem; margin-top: 2.2em; }
+  /* Code and tables run to the screen edges: ~2 more gutters of code before it scrolls. */
+  .prose pre, .prose table { margin-inline: calc(-1 * var(--gutter)); max-width: none; width: auto; border-inline: 0; }
+  .prose pre { padding-inline: var(--gutter); }
+  /* Text on the first screen: the header's desktop air cost about four lines of body on a phone. */
+  .post-head { padding-bottom: 1.75rem; }
+  .post-head .case-head__row { margin-top: 1.25rem; }
+  .post-head .case-head__meta { margin-top: 1.5rem; }
+  .post__body { padding-top: 2rem; }
+  .post-head .case-head__meta > div, .post-head .case-head__meta > div:first-child { grid-column: span 6; }
+  .writing-table .c-read, .writing-table .c-date { display: none; } /* both move under the title */
+  /* Date and read time are reference, not the result: quieter than the work table's figure. */
+  .writing-table .row__result { font-weight: 400; color: var(--c-muted); }
+  .writing { padding-bottom: 4rem; }
+  .case-next__row.post-next__row { grid-template-columns: minmax(0, 1fr); }
+  .post-next__row .case-next__result { grid-column: 1; }
+}
+
+/* Touch: the flood answers the tap at once, before the page transition starts. */
+@media (hover: none) {
+  .row, .case-next__row { -webkit-tap-highlight-color: transparent; }
+  .row:active td { background-size: 100% 100%; color: var(--c-on-hit); }
+  .row:active .row__stack, .row:active .row__result, .row:active .row__arrow { color: var(--c-on-hit); }
+  .case-next__row:active, .case-next__row:active .case-next__num { color: var(--c-on-hit); }
+  .case-next__row:active::before { transform: scaleX(1); }
+}
+
 /* ── Small screens: every hang line collapses to one column ─────────────────────────────── */
 
 @media (max-width: 760px) {
@@ -952,6 +1096,11 @@ mark {
   .case-head__meta > div, .case-head__meta > div:first-child { grid-column: span 6; }
   .case-head__meta > .case-head__stack { grid-column: 1 / -1; }
   .case-head__num { margin-bottom: 0.6rem; }
+  /* Summary on the first screen: same phone header spacing as articles (.post-head), so the values match there too. */
+  .case-head { padding-bottom: 1.75rem; }
+  .case-head__row { margin-top: 1.25rem; }
+  .case-head__meta { margin-top: 1.5rem; }
+  .case__body { padding-top: 2rem; }
   /* Close the empty band before the footer: the section's end space and the footer's lead-in
      were both sized for desktop. */
   .stack, .case-next { padding-bottom: 3rem; }
@@ -1035,7 +1184,13 @@ mark {
   background: linear-gradient(currentColor, currentColor) no-repeat 0 calc(100% - 0.2em) / 0% 1px;
   transition: color var(--hover) var(--ease-out), background-size var(--hover) var(--ease-out);
 }
-.case-back { display: inline-block; padding-block: 0.35em; }
+.case-back { position: relative; display: inline-block; padding-block: 0.35em; }
+/* Touch: grow the hit area to about 44 px tall without moving the layout (same as .nav-link). */
+@media (pointer: coarse) {
+  .case-back::before { content: ''; position: absolute; inset: -0.55rem -0.45rem; }
+  /* Inline in running text: no sideways growth, so it does not swallow the preceding word. */
+  .section-head__note .case-back::before { inset-inline: 0; }
+}
 .header__name { transition: color var(--hover) var(--ease-out); }
 @media (hover: hover) {
   .case-back:hover, .theme-toggle:hover, .copy-email:hover { color: var(--c-ink); background-size: 100% 1px; }

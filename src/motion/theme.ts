@@ -7,7 +7,8 @@
 type Theme = 'light' | 'dark';
 
 const KEY = 'theme';
-const BAR = { light: '#ECEEF1', dark: '#0F1115' } as const; // browser UI colour, = --c-ground
+// Browser toolbar colour; must match --c-ground in src/styles/tokens.css (meta tags can't read CSS vars).
+export const BAR = { light: '#ECEEF1', dark: '#0F1115' } as const;
 
 const current = (): Theme => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 

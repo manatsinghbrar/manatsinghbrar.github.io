@@ -32,7 +32,7 @@ p { text-wrap: pretty; }
 ::selection { background: var(--c-hit); color: var(--c-on-hit); }
 
 /* Accessibility */
-:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; border-radius: 2px; }
+:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 3px; }
 #main:focus { outline: none; }
 /* A full-width bar over the header, text on the wordmark's line, so it covers the header
    cleanly instead of sitting on top of the name. */

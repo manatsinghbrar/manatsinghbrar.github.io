@@ -41,7 +41,7 @@ Signature:   The work table on the home page. Headers sort (rows slide to their 
              case page (shared-element transition, the row becomes the case header).
 Emotion:     First 3 s: "this person ships real things, and there is a lot of it". Calm, exact.
 Motion verb: Re-sort. Rows lift, slide to their new place and settle. Quick, no bounce.
-Screenshot:  The home first frame: the statement over the table, a search hit lit in yellow.
+Screenshot:  The home page: the statement over the table, a visitor's search hit lit in yellow.
 ```
 
 ## System
@@ -94,10 +94,7 @@ leaves the same way. Row to case: the clicked row grows to the case header. Hove
 - Inline links: underline at rest that rises into a hit band.
 - Utility links: colour only.
 
-**Idle.** While the table is on screen and untouched, the search box types an example query
-from the real stack (TypeScript, Webpack, SSE…) and highlights the matching cells, then clears.
-It stops for good the moment the visitor focuses, types or sorts. Off under reduced motion.
-The header clock (Bangalore time, which tells a remote employer the overlap) ticks.
+**Idle.** The header clock (Bangalore time, which tells a remote employer the overlap) ticks.
 
 **No loader, no WebGL.** A hiring page must be readable at once; the craft is in type, table
 and transitions.
@@ -138,3 +135,26 @@ CASE /work/<slug>/
 - The yellow is not an accent colour picked for taste; it is the search-hit highlight, so it only
   appears where something matched or is under the pointer.
 - No eyebrow above every heading: section headings are plain t-l headings.
+
+## Writing (added 2026-12-21)
+
+Long-form articles (`src/content/writing/<slug>.md`, schema in `src/content.config.ts`). A second
+audience: engineers and managers landing from a LinkedIn post, mostly in the in-app browser on a
+phone. They came for the idea, so the article is a **Read** surface: precision and restraint.
+
+- **Index** `/writing/` and the home block (latest 3, after Work): the work table's language,
+  Date / Article / Read, same hit flood and row-to-page expand. No sort or search.
+- **Article** `/writing/<slug>/`: the case header (title, mono meta: Published, Read) over text
+  hung on the col-4 line at 34em (~70 characters), 19 px / 1.6 (18 px on phones). No intro or scroll reveals: text
+  is readable on arrival. Code and tables in Plex Mono (code is data), no syntax colours
+  (`markdown.syntaxHighlight: false`). Inline links take the inline-link treatment. Ends on the
+  next-article row, then the footer finale.
+- **Phones (2026-12-22):** tighter case header so body text starts on the first screen; code
+  and tables bleed to the screen edges and contain sideways swipes (no accidental back
+  gesture); rows flood on tap (`:active`, touch only). A 2 px ink reading-progress line sits
+  under the header (CSS scroll-driven animation, absent where unsupported); it is ink, not hit.
+- **Drafts** (`draft: true`) render in `astro dev` only. A published article needs a `date`.
+  Nav item and home block appear only once one article is published.
+- **Read time** is computed at 230 wpm with code blocks left out; never typed by hand.
+- Per-article OG image: optional `image` (root-relative, 1200×630), falls back to `/og.png`.
+  Pages emit `og:type article`, `article:published_time` and BlogPosting JSON-LD.

@@ -1,0 +1,21 @@
+---
+import Base from '../../../layouts/Base.astro';
+import WritingTable from '../../../components/WritingTable.astro';
+import { articles } from '../../../data/writing';
+
+const items = await articles();
+---
+<Base
+  title="Writing"
+  description="Long-form write-ups on frontend performance, large data in the browser, shared components and AI-assisted workflows, from production work."
+>
+  <section class="writing wrap" aria-labelledby="writing-title">
+    <div class="section-head writing__head">
+      <h1 class="h-l" id="writing-title">Writing</h1>
+      <p class="section-head__note">
+        {items.length === 1 ? '1 article' : `${items.length} articles`} on work I shipped: what broke, what I chose, and what I would change.
+      </p>
+    </div>
+    <WritingTable items={items} caption="Articles, newest first. Each row opens the article." />
+  </section>
+</Base>

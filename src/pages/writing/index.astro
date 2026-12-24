@@ -1,22 +1,33 @@
 ---
-import Base from '../../layouts/Base.astro';
-import WritingTable from '../../components/WritingTable.astro';
-import { articles } from '../../data/writing';
+// shortcut: the stage's board shows the first four articles; with more, it needs more post labels (labels.ts, scenes.ts).
+import Site from '../../layouts/Site.astro';
+import { articles, formatDate, readMinutes } from '../../data/writing';
 
 const items = await articles();
 ---
-<Base
+<Site
   title="Writing"
   description="Long-form write-ups on frontend performance, large data in the browser, shared components and AI-assisted workflows, from production work."
   noindex={items.length === 0}
 >
-  <section class="writing wrap" aria-labelledby="writing-title">
-    <div class="section-head writing__head">
-      <h1 class="h-l" id="writing-title">Writing</h1>
-      <p class="section-head__note">
-        {items.length === 1 ? '1 article' : `${items.length} articles`} on work I shipped: what broke, what I chose, and what I would change.
-      </p>
+  <section class="scene" style={`--long: ${100 + items.length * 45}`} data-scene="writing" aria-labelledby="writing-title">
+    <div class="pin">
+      <h1 class="hi hi--page" id="writing-title">Writing</h1>
+      <div class="body">
+        <p class="text">{items.length ? 'Work I shipped: what broke, what I chose, and what I would change.' : 'Nothing published yet.'}</p>
+        <h2 class="sr-only">Articles, newest first</h2>
+        <ul class="list" role="list">
+          {items.map((a) => (
+            <li data-step="writing">
+              <a href={`/writing/${a.id}/`}>
+                <h3 data-post>{a.data.title}</h3>
+                <p class="muted">{formatDate(a.data.date)} · {readMinutes(a.body)} min read</p>
+                <p class="more">{a.data.description}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
-    <WritingTable items={items} caption="Articles, newest first. Each row opens the article." />
   </section>
-</Base>
+</Site>

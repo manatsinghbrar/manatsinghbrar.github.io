@@ -1,5 +1,5 @@
 /* Site styles. Tokens in tokens.css, engine foundation in engine.css. Hover treatments
-   (DESIGN.md, one per role) are at the end: all gated on (hover: hover), mirrored on
+   (docs/DESIGN-v2.md, one per role) are at the end: all gated on (hover: hover), mirrored on
    :focus-visible, and still under reduced motion (engine.css zeroes transition times). */
 
 /* ── Layout ─────────────────────────────────────────────────────────────────────────────── */
@@ -455,7 +455,7 @@ mark {
 @media (max-width: 760px) {
   .work-table .c-area, .work-table .c-level { display: none; }
   .c-num { width: 2.75rem; }
-  /* Result moves under the title: as a 32% column it broke into fragments ("10.4 MB → / 390 KB"). */
+  /* Result moves under the title: as a 32% column it broke into fragments ("10.4 MB → / 2.2 MB"). */
   .work-table .c-result { display: none; }
   .row__result { display: block; margin-top: 0.4rem; font-family: var(--f-mono); font-size: var(--t-xs); font-weight: 500; }
 }
@@ -623,7 +623,7 @@ mark {
   gap: 0.3rem 0;
   padding: 0;
   list-style: none;
-  font-size: var(--t-body); /* Supreme: mono stays inside the table and figures (DESIGN.md) */
+  font-size: var(--t-body); /* Supreme: mono stays inside the table and figures (docs/DESIGN-v2.md) */
 }
 /* The separator trails its item, so a wrapped line never starts with a dot. */
 .stack__group li:not(:last-child)::after { content: '·'; padding-inline: 0.6em; color: var(--c-muted); }
@@ -983,7 +983,7 @@ mark {
 .prose li + li { margin-top: 0.45em; }
 .prose li::marker { color: var(--c-muted); }
 .prose ol > li::marker { font-family: var(--f-mono); font-size: 0.85em; }
-/* Inline links: an underline at rest that rises into a hit band (DESIGN.md treatment). */
+/* Inline links: an underline at rest that rises into a hit band (docs/DESIGN-v2.md treatment). */
 .prose a {
   background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 100% 1px;
   transition: background-size var(--hover) var(--ease-out), color var(--hover) var(--ease-out);

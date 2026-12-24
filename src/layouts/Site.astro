@@ -1,0 +1,127 @@
+---
+// Every page of the site: header, the 3D stage beside the text, footer. The text is ordinary HTML
+// that is always visible; the stage is an extra. The plain version is the same page without it: the
+// reader can switch in the header, and gets it anyway with no JS, no WebGL or a very short window.
+// Default slot: the scenes beside the stage. `after` slot: full width, below it.
+import Meta from '../components/Meta.astro';
+import { site } from '../data/site';
+import { articles } from '../data/writing';
+import '../styles/figure.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  noindex?: boolean;
+  article?: { published?: Date; modified?: Date };
+  short?: boolean; // a shorter stage, for pages that are mostly reading
+}
+const { short = false, ...meta } = Astro.props;
+const bar = { light: '#EAF0FB', dark: '#12141A' }; // browser toolbar colour per theme
+const path = Astro.url.pathname;
+const home = path === '/';
+const hasWriting = (await articles()).length > 0;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Meta {...meta} />
+    <meta name="theme-color" content={bar.light} />
+    <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline define:vars={{ bar }}>
+      try {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.documentElement.dataset.theme = 'dark';
+          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar.dark);
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="sc" data-stage-root>
+      <header class="top" id="top">
+        <a class="top__name" href={home ? '#top' : '/'}>{site.name}</a>
+        <nav class="top__nav" aria-label="Main">
+          <a href={home ? '#work' : '/#work'} aria-current={path.startsWith('/work/') ? 'true' : undefined}>Work</a>
+          {hasWriting && <a href={home ? '#writing' : '/writing/'} aria-current={path === '/writing/' ? 'page' : path.startsWith('/writing/') ? 'true' : undefined}>Writing</a>}
+          <a href={home ? '#about' : '/#about'}>About</a>
+          <a href={site.cv} target="_blank" rel="noopener noreferrer" data-astro-prefetch="false">Resume<span class="sr-only"> (opens in a new tab)</span></a>
+        </nav>
+        <button class="theme" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        <button class="view" type="button" data-view-toggle hidden><span data-view-name>Plain</span><span class="view__more"> version</span></button>
+      </header>
+      <script is:inline>
+        // Choose the view before first paint, so the page never jumps from one to the other.
+        try {
+          if (localStorage.getItem('view') !== 'plain' && window.WebGL2RenderingContext && innerHeight >= 520)
+            document.currentScript.parentElement.classList.add('has-stage');
+        } catch {}
+      </script>
+
+      <main id="main" tabindex="-1">
+        <div class:list={['split', { 'split--short': short }]}>
+          <div class="stage" aria-hidden="true">
+            <canvas></canvas>
+            <p class="stage__note" data-caption></p>
+          </div>
+          <div class="story"><slot /></div>
+        </div>
+        <slot name="after" />
+      </main>
+
+      {!home && (
+        <footer class="foot">
+          <p class="foot__lead">{site.seeking}</p>
+          <ul class="foot__links" role="list">
+            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li><a href="/#work">Work</a></li>
+            {hasWriting && <li><a href="/writing/">Writing</a></li>}
+            <li><a href={site.cv} target="_blank" rel="noopener noreferrer" data-astro-prefetch="false">Resume<span class="sr-only"> (opens in a new tab)</span></a></li>
+            <li><a href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li>
+          </ul>
+        </footer>
+      )}
+    </div>
+    <script>
+      import '../stage/stage';
+    </script>
+    <script is:inline define:vars={{ bar }}>
+      // Theme toggle: any [data-theme-toggle] button. Storage can throw; the choice still holds for this visit.
+      const sync = () => {
+        const dark = document.documentElement.dataset.theme === 'dark';
+        document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(dark)));
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? bar.dark : bar.light);
+      };
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest?.('[data-theme-toggle]')) return;
+        const dark = document.documentElement.dataset.theme !== 'dark';
+        if (dark) document.documentElement.dataset.theme = 'dark';
+        else delete document.documentElement.dataset.theme;
+        try { dark ? localStorage.setItem('theme', 'dark') : localStorage.removeItem('theme'); } catch {}
+        sync();
+      });
+      sync();
+
+      // Copy email: any [data-copy] button; falls back to the label staying put if clipboard is blocked.
+      document.addEventListener('click', async (e) => {
+        const b = e.target.closest?.('[data-copy]');
+        if (!b) return;
+        try {
+          await navigator.clipboard.writeText(b.dataset.copy);
+          const was = b.textContent;
+          b.textContent = 'Copied';
+          setTimeout(() => (b.textContent = was), 1600);
+        } catch {}
+      });
+
+      // Live Bangalore clock: any [data-clock] element.
+      const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+      const tick = () => document.querySelectorAll('[data-clock]').forEach((el) => (el.textContent = fmt.format(new Date())));
+      tick();
+      setInterval(tick, 15000);
+    </script>
+  </body>
+</html>

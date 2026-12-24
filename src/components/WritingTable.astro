@@ -2,6 +2,7 @@
 // Articles in the work table's language: Date / Title / Read, same row flood and row-to-page
 // expand (data-row + data-row-link, handled by src/motion/setup.ts). No sort or search: a
 // handful of rows in date order needs neither.
+import { V2 } from '../data/site';
 import { formatDate, readMinutes, type Article } from '../data/writing';
 
 interface Props {
@@ -31,7 +32,7 @@ const { items, caption } = Astro.props;
               {a.data.date ? <time datetime={a.data.date.toISOString().slice(0, 10)}>{formatDate(a.data.date)}</time> : formatDate()}
             </td>
             <td class="c-work">
-              <a class="row__link" href={`/writing/${a.id}/`} data-row-link data-astro-prefetch="viewport">
+              <a class="row__link" href={`${V2}/writing/${a.id}/`} data-row-link data-astro-prefetch="viewport">
                 <span class="row__title">{a.data.title}</span>
                 <span class="row__arrow" aria-hidden="true">→</span>
               </a>

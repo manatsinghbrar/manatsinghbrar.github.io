@@ -25,9 +25,9 @@ const focusableScrollers = {
 export default defineConfig({
   site: 'https://manatsinghbrar.pages.dev',
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/v2/') })],
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   build: { inlineStylesheets: 'auto' },
-  // Plain code blocks: syntax colours would break the palette (ink, muted, hit only). See DESIGN.md.
+  // Plain code blocks: syntax colours would break the palette. See DESIGN.md.
   markdown: { syntaxHighlight: false, processor: satteri({ hastPlugins: [focusableScrollers] }) },
 });

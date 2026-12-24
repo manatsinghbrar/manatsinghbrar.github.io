@@ -44,6 +44,9 @@ export const site = {
   seeking: 'Looking for SDE 2 frontend roles at product companies and startups. Bangalore, remote or hybrid.',
 };
 
+// The previous site, kept whole under this path. Its pages link only to each other.
+export const V2 = '/v2';
+
 export const levelRank: Record<Level, number> = { Intern: 0, Engineer: 1, Senior: 2 };
 
 // Years each level ran (the Career dates below). A case's "When" spans its first level's start
@@ -60,20 +63,20 @@ export const cases: Case[] = [
     title: 'The ten megabyte bundle',
     area: 'Performance',
     levels: ['Engineer'],
-    result: '10.4 MB → 390 KB',
+    result: '10.4 MB → 2.2 MB',
     stack: ['Webpack 5', 'Code splitting', 'Lazy loading', 'Tree shaking', 'Brotli', 'Bundle analysis'],
     summary:
-      'Cut the analyst portal’s main JavaScript bundle by 96%, and its first load from over three minutes to about two seconds.',
+      'Cut the analyst portal’s main JavaScript bundle by 79%, and its first load from about 12 seconds to about two.',
     figure: {
       kind: 'area',
-      from: { value: 10400, label: '10.4 MB uncompressed, before' },
-      to: { value: 390, label: '390 KB with Brotli, after' },
+      from: { value: 10370, label: '10.4 MB before' },
+      to: { value: 2160, label: '2.2 MB after, both uncompressed' },
     },
     body: [
       {
         heading: 'Context',
         text: [
-          'The production build shipped a 10.4 MB main bundle: unminified, uncompressed, nothing stripped. First load of the portal took more than three minutes, and every analyst in the organisation waited through it before they could start work.',
+          'The production build shipped a 10.4 MB main bundle: unminified, nothing stripped. First load of the portal took about 12 seconds, and every analyst in the organisation waited through it before they could start work.',
         ],
       },
       {
@@ -86,7 +89,7 @@ export const cases: Case[] = [
       {
         heading: 'Outcome',
         text: [
-          'The main bundle went from 10.4 MB uncompressed to 390 KB transferred with Brotli, a 96% cut. First load dropped from over three minutes to about two seconds. That is the whole portal, not a demo page.',
+          'The main bundle went from 10.4 MB to 2.2 MB, a 79% cut. Over the network, that is 2.31 MB with gzip down to 389 KB with Brotli, 83% less. First load dropped from about 12 seconds to about two. That is the whole portal, not a demo page.',
           'This work, with the UI revamp around it, is what my two SPOT awards recognised.',
         ],
       },
@@ -94,7 +97,7 @@ export const cases: Case[] = [
   },
   {
     slug: 'build',
-    title: 'Off Create React App',
+    title: 'Moving off Create React App',
     area: 'Build tooling',
     levels: ['Engineer'],
     result: '55% less JavaScript',
@@ -184,7 +187,7 @@ export const cases: Case[] = [
       {
         heading: 'Outcome',
         text: [
-          '66 screens use it. I wrote 64% of its code, and four other engineers have adopted it in their own features. The table on this site’s home page borrows its manners.',
+          '66 screens use it. I wrote 64% of its code, and four other engineers have adopted it in their own features.',
         ],
       },
     ],

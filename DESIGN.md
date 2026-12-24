@@ -1,160 +1,145 @@
-# DESIGN.md: v2 redesign (2026-10-22)
+# DESIGN.md: Figure (2026-12-25)
 
-Supersedes the v1 spec (`.scratch/portfolio-site/spec.md`). The author gave a free hand after
-judging v1 "too empty and too dark" and supplying a new resume. The v1 site is kept in
-`.scratch/v1-site/` and in git history.
+The design of the site at the root: home, case pages, writing and the 404. The previous site still
+runs under `/v2/` with its own spec, `docs/DESIGN-v2.md`; nothing there applies here. Audience, voice
+and what stays off the site are in `PRODUCT.md` (local only, not in the repo).
 
-## Brief
+## Idea
 
-- **Subject:** Manat Singh Brar, frontend engineer at Privafy (Senior Software Engineer since
-  Aug 2026, an SDE 2 level role). 3+ years of React and TypeScript on an enterprise security
-  console.
-- **Audience:** recruiters and hiring managers for SDE 2 frontend roles. The recruiter already
-  has the CV and gives the site under two minutes. The engineer they forward it to opens devtools.
-- **Job:** prove depth fast, then get the email.
-- **Source of truth:** the resume (Oct 2026). Every number on the site comes from it. No new
-  claims are invented. Case pages add only detail that v1's author-approved copy already stated.
-- **Still firm from v1:** no screenshots, mocks or redrawn UI of Privafy's product (NDA,
-  author's own risk preference). Figures on the site visualise the real numbers, nothing else.
-- **Kept off the site:** phone number, the resume's testing claims.
+**One idea per screen, and a small 3D character who acts each one out beside the text.** The reader's
+scroll plays the scene, forwards and backwards.
 
-## Concepts
+- **Friendly, and clearly made by a frontend developer.** The stage is the proof of craft; the words
+  stay plain and first person.
+- **The drawings are the numbers.** 10.4 MB is 24 blocks of 432 KB and five are left. The shared table
+  lights 66 screens. A caption under the stage says what is drawn and at what scale.
+- **The text never needs the stage.** It is ordinary HTML, visible on arrival, and the page is complete
+  without the canvas.
 
-| | Idea | Anchor | Signature | O / F / Fe / P |
-|---|---|---|---|---|
-| A. Material | The work index is the data table he built: sort it, search it, open any row | He wrote 64% of the shared table used by 66 screens | Rows re-sort in place; a search lights matches like a search hit; a row expands into its case page | 3 / 5 / 5 / 2 |
-| B. Process | The career drawn as a process tree from an EDR console, branches spawning as you scroll | He built the process-tree views for threat investigation | The tree grows a branch per section | 4 / 4 / 3 / 1 |
-| C. Formal | Every element labelled with its real transfer size, the page laid out as a network waterfall | The 10.4 MB to 390 KB bundle cut | A waterfall streams the page in | 4 / 4 / 4 / 2 |
+## Rules that do not bend
 
-**Pick A.** It is the thing he is proudest of building, it reads in one second to a recruiter
-(everybody knows a table), and it turns "too empty" into dense, real information. B is legible
-only to security people; C celebrates one result out of seven. **Stolen from B:** the 404 is an
-empty result set ("0 rows match"), the investigation figure is a tree.
+1. Every number comes from the resume or an article. Compare like with like: both sizes uncompressed,
+   or both compressed.
+2. No screenshots, mocks or redrawn UI of Privafy's product. Scenes use abstract blocks, tiles and props.
+3. Dark mode is a header toggle. Light is the default, the system setting is not followed, and the
+   choice is kept in `localStorage.theme`.
+4. The plain / 3D switch stays in the header wherever both are possible.
+5. Square corners on everything in the page. Only the 3D objects are round.
+6. No loader, and no text hidden until a scroll event. In 3D, the waiting steps of a list still show
+   their titles.
+7. No themed metaphors or borrowed "worlds" on top of this one.
 
-## Concept card
+## Colour
 
-```
-Idea:        My work, as the data table I built for 66 screens: sort it, search it, open a row.
-Metaphor:    An enterprise data grid. Columns, sort, search highlight, row expand, saved view.
-Signature:   The work table on the home page. Headers sort (rows slide to their new order),
-             the search box highlights matching cells, and opening a row expands it into the
-             case page (shared-element transition, the row becomes the case header).
-Emotion:     First 3 s: "this person ships real things, and there is a lot of it". Calm, exact.
-Motion verb: Re-sort. Rows lift, slide to their new place and settle. Quick, no bounce.
-Screenshot:  The home page: the statement over the table, a visitor's search hit lit in yellow.
-```
+Tokens are at the top of `src/styles/figure.css`.
 
-## System
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--page` | `#EAF0FB` | `#12141A` | page and header |
+| `--card` | `#F7F9FE` | `#1B1F29` | code and tables in articles |
+| `--ink` | `#14161B` | `#ECEEF3` | text, strong rules, button borders |
+| `--muted` | `#505662` | `#A2A8B4` | secondary text |
+| `--line` | `#D9DDE6` | `#2F3440` | rules between list items |
+| `--blue` | `#2450D8` | `#93ABFF` | links, results and dates, hover, focus ring |
+| `--yellow` | `#FFD84D` | `#FFD84D` | highlight behind text |
 
-**Palette** (light, from a console in daylight; yellow is the search-match highlight)
+- **Contrast on the page, light / dark:** ink 15.8 / 15.9, muted 6.4 / 7.7, blue 5.7 / 8.3.
+- **Yellow** marks the hero phrase and selected text, always with `#14161B` on it (13.1). Never yellow
+  text: it is 1.2:1 on the light page.
+- **Blue** is the only colour that means "you can act on this" or "this is the result".
+- **The stage** has its own set (`LIGHT` and `DARK` in `stage.ts`): ink, paper, yellow, blue, dim, floor
+  and base. The character's own colours are in `figure.ts` and do not change with the theme.
+- The browser toolbar colours are written out in `Site.astro` (`bar`). Change them with `--page`.
 
-| Role | Hex | Use |
-|---|---|---|
-| ground | `#ECEEF1` | page |
-| surface | `#FFFFFF` | table and panels |
-| ink | `#0B0D12` | text, rules at strength, curtain |
-| muted | `#555C6A` | secondary text (5.9:1 on ground) |
-| line | `#D3D7DE` | hairlines |
-| hit | `#FFD84D` | search match, hover/focus flood, selection only. Never at rest, never as text; text on it is always `#0B0D12` |
+## Type
 
-Results in figures (the "after" square, bar, cells, final step, store node) are filled yellow
-with an ink outline (the user found solid ink too heavy there); this is the one at-rest use of
-yellow. Text on them is `--c-on-hit`. The footer finale inverts to ink ground. No other colour.
+**Mona Sans** for everything: one variable file (40 KB, preloaded), weights 200 to 900, widths 75 to
+125%. Code uses the system monospace.
 
-**Dark appearance** (header toggle, light by default; the system setting is deliberately not
-followed, at the author's request; the choice is kept in localStorage): ground `#0F1115`, surface `#171A20`,
-ink `#E6E8EC` (15.4:1), muted `#9AA1AD` (7.3:1), line `#2B3039`, footer `#08090C` (stays the
-darkest ground instead of flipping light). Hit is unchanged. Increase Contrast has its own
-values in both appearances (`tokens.css`).
+| Role | Class | Size | Setting |
+|---|---|---|---|
+| Hero and "Say hi" | `.hi` | 2.75 to 4.75rem | 800, 110% wide, -0.03em, line 1 |
+| Case title | `.hi--page` | 2.25 to 3.5rem | as above, line 1.04 |
+| Section heading | `.h2` | 1.875 to 2.75rem | 800, 110% wide, -0.025em |
+| Statement | `.statement` | 1.3125 to 1.625rem | 500, at most 30ch |
+| Figure in a stat | `.stats dd` | 1.625rem | 800, 110% wide |
+| Body | `.sc` | 1.125rem, 1.0625rem on phones | 400, line 1.6, at most 54ch |
+| Article text | `.prose` | as body | line 1.65, at most 44rem |
 
-**Rules.** Only the Work section opens on an ink rule (the table's top edge); every other
-section opens on a hairline.
+Sizes in the 3D version on phones are smaller; see the last media query in `figure.css`. No eyebrow
+labels above headings.
 
-**Type.** Supreme (Fontshare) 400/500 for display and text. IBM Plex Mono 400/500 only
-inside the table and figures (column headers, cell data, counters), where mono is the honest
-voice of a data grid. Display tracking -0.035em at t-xl, -0.02em at t-l. Body 17 px / 1.55.
-Tabular figures everywhere a number sits in a column.
+## Layout
 
-**Grid.** 12 columns, fluid gutter, wrap 1520 px. Three hang lines: col 1, col 4, col 8. Every
-text block starts on one of them. Section rhythm: hero airy, table tight, facts normal, career
-tight, about airy, footer full.
+- **Page:** at most 1320px wide, 32px side margins (20px on phones). Sticky header, 72px (60px on phones).
+- **3D version:** text on the left in 5 parts, stage on the right in 7. The stage sticks under the header.
+- **Phones (900px and under):** the stage sticks to the top 40% of the screen and the text scrolls
+  below it. The section links leave the header, so Resume becomes a button in the hero.
+- **Plain version:** at most 1040px. Heading in the left third, content in the right two thirds, an ink
+  rule above each section.
+- **Rules are 2px:** ink between sections, `--line` between items.
 
-**Shape.** Radius 0 on structure, 999px only on the search field and the hit marks.
+## Components
 
-**Motion.** One ease family (expo), no animation library: CSS transitions, Web Animations and
-View Transitions only. Text reveals rise out of their own box as one block (no per-line split).
-Rows re-sort: 0.6 s `--ease-out`. Page transition:
-the curtain arrives as six ink rows staggered from the left (a table filling), 0.7 s, and
-leaves the same way. Row to case: the clicked row grows to the case header. Hovers 0.3 s.
+- **Buttons** (`.btn`): 48px tall, 2px ink border. `.btn--ink` is filled and is used once per group, for
+  the email. They lift 2px on hover.
+- **Text links that lead on** (`.go`): blue, bold, with an arrow that moves 5px on hover.
+- **Lists** (`.list`): in 3D, the step being acted out is open and the others are muted titles.
+- **Stats** (`.stats`): the figure over its label, in a `<dl>`.
+- **Focus:** 3px blue outline, 3px away.
+- **Articles:** code and tables sit on `--card` with a 2px border, no syntax colours. On phones they run
+  to the screen edges and scroll sideways inside themselves.
 
-**Treatments (one per role).**
-- Primary rows and CTAs: the hit colour floods from the left (scaleX), the title slides 6 px,
-  the arrow travels.
-- Nav: underline draws; the current section keeps it.
-- Inline links: underline at rest that rises into a hit band.
-- Utility links: colour only.
+## Pages
 
-**Idle.** The header clock (Bangalore time, which tells a remote employer the overlap) ticks.
+| Page | Stage |
+|---|---|
+| Home | Hero, bundle, streaming, shared table, four more cases, career, track record, education and awards, writing, stack, "Say hi". Each section is taller than the screen and its text stays pinned while the scene plays. |
+| Case `/work/<slug>/` | The case's own scene, played over ordinary scrolling text (`data-flow`): summary and facts, then Context, What I did, Outcome. |
+| `/writing/` | The writing scene, with the list of articles. |
+| Article `/writing/<slug>/` | A short stage with the title on the board, then plain full-width reading. |
+| 404 | 64 tiles with nothing under any of them. |
 
-**No loader, no WebGL.** A hiring page must be readable at once; the craft is in type, table
-and transitions.
+Articles with `draft: true` show in `astro dev` only. The home section and the nav link appear once one
+article is published. Read time is worked out from the text, never typed.
 
-## Composition
+## The stage
 
-```
-HOME
-┌ name ──────────── Work  Track record  About  Contact ────── Bangalore 21:14 ┐
-│ SDE 2 frontend engineer. Senior software engineer at Privafy.               │
-│ I build the frontend security analysts                                      │  statement, t-xl, cols 1-10
-│ work in all day, and keep it fast.                                          │
-│ [search work…]                           sort: Area  Result  When           │
-│ ┌ # │ Work                  │ Area        │ When    │ Result            ┐   │  index table (signature)
-│ │ 01│ The 10 MB bundle      │ Performance │ 2023–26 │ 10.4 MB → 390 KB  │   │
-│ │ …                                                                     │   │
-└──────────────────────────────────────────────────────────────────────────────┘
-TRACK RECORD   the table's summary row: 6 cells in one frame, mono label over figure  data / facts
-CAREER         a second table: Dates / Role / Scope, same hover flood, no links   table, again
-ABOUT          left: facts column (education, recognition); right: paragraph t-m  asymmetric pair
-STACK          five groups in a column flow                                     list
-FOOTER         ink ground, giant email, CV + LinkedIn, colophon                  finale
+`src/stage/`, hand-written WebGL2 with no 3D library, to stay light on phones.
 
-CASE /work/<slug>/
-  expanded-row header (the row from the table, grown): title t-xl, meta cells (area, level, stack)
-  figure: the real numbers drawn (area-true squares, bars, 66-cell grid, tree)
-  Context / What I did / Outcome, each a heading on col 1-3 and text on col 4-10
-  next case row → continuous transition
+- `scenes.ts`: what each stop shows and the character's poses, as functions of `p` (0 to 1, how far
+  the reader is through that story). **Edit scenes here.**
+- `figure.ts`: the character. `labels.ts`: faces, shirt stripes and words on props.
+- `stage.ts`: turns scroll into a stop and `p`, and draws. `view.ts`: the plain / 3D switch.
+- `gl.ts`: the renderer. `src/data/notes.ts`: the captions.
 
-404: an empty table, "0 rows match /<path>", clear search → home.
-```
+**The look:** soft rounded shapes on a round floor with a lit blue rim, one sun, soft shadows, and a base
+that melts into the page. The camera drifts slightly with the scroll and the mouse.
 
-## Genericness test
+**The character:** swept-up dark hair, light stubble, white striped shirt with rolled sleeves, dark blue
+jeans, off-white shoes, a watch and a yellow wristband. The moods are happy, calm, focus, surprise and
+strain. The look is settled: ask before changing the face or the outfit.
 
-- A generic model would ship dark mode with a gradient hero and three project cards. Here: light
-  console ground, a real table as the hero, no cards.
-- "Mono for every label" is a tell: mono is confined to the table and figures.
-- The yellow is not an accent colour picked for taste; it is the search-hit highlight, so it only
-  appears where something matched or is under the pointer.
-- No eyebrow above every heading: section headings are plain t-l headings.
+**To add a scene:** add its key to `Stop`, `props` and `poses` in `scenes.ts`, put
+`data-scene="<key>"` on a section (or `data-step` on its items), set its length with `--long` (in
+svh), and add a caption to `notes.ts`. Some words on props are typed out in `labels.ts`; keep them in
+step with `site.ts`.
 
-## Writing (added 2026-12-21)
+## Motion
 
-Long-form articles (`src/content/writing/<slug>.md`, schema in `src/content.config.ts`). A second
-audience: engineers and managers landing from a LinkedIn post, mostly in the in-app browser on a
-phone. They came for the idea, so the article is a **Read** surface: precision and restraint.
+- **Scroll drives the story.** Props and the character ease towards where the scroll says they should be.
+  Small loops (breathing, waving, records falling) run on a clock, so a still page is not dead.
+- **Two curves in the page:** `--spring`, with a slight overshoot, for buttons and arrows, and a quick
+  ease-out for a step opening (0.4s).
+- **Reduced motion:** no loop and no easing. The scene moves only when the reader scrolls.
+- The stage stops drawing when it is scrolled off screen or switched off.
 
-- **Index** `/writing/` and the home block (latest 3, after Work): the work table's language,
-  Date / Article / Read, same hit flood and row-to-page expand. No sort or search.
-- **Article** `/writing/<slug>/`: the case header (title, mono meta: Published, Read) over text
-  hung on the col-4 line at 34em (~70 characters), 19 px / 1.6 (18 px on phones). No intro or scroll reveals: text
-  is readable on arrival. Code and tables in Plex Mono (code is data), no syntax colours
-  (`markdown.syntaxHighlight: false`). Inline links take the inline-link treatment. Ends on the
-  next-article row, then the footer finale.
-- **Phones (2026-12-22):** tighter case header so body text starts on the first screen; code
-  and tables bleed to the screen edges and contain sideways swipes (no accidental back
-  gesture); rows flood on tap (`:active`, touch only). A 2 px ink reading-progress line sits
-  under the header (CSS scroll-driven animation, absent where unsupported); it is ink, not hit.
-- **Drafts** (`draft: true`) render in `astro dev` only. A published article needs a `date`.
-  Nav item and home block appear only once one article is published.
-- **Read time** is computed at 230 wpm with code blocks left out; never typed by hand.
-- Per-article OG image: optional `image` (root-relative, 1200×630), falls back to `/og.png`.
-  Pages emit `og:type article`, `article:published_time` and BlogPosting JSON-LD.
+## When the stage is not there
+
+The plain version shows with no JavaScript, no WebGL2, a window under 520px tall, or when the reader picks
+it (`localStorage.view`). The switch is hidden when 3D is not possible. Switching keeps the reader's place.
+The stage is `aria-hidden`, so anything it says must also be in the text. Print leaves it out.
+
+## Not checked yet
+
+A real iPhone, Safari, a screen reader, and the stage's frame rate and battery use.

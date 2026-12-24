@@ -2,7 +2,7 @@
 // The work index as a real data table. Reads, sorts by source order and links without JS;
 // src/motion/table.ts adds sorting and the search highlight.
 // [data-hl] marks cells whose text the search may highlight: each holds plain text only.
-import { cases, levelRank, whenOf } from '../data/site';
+import { cases, levelRank, V2, whenOf } from '../data/site';
 
 const pad = (i: number) => String(i + 1).padStart(2, '0');
 const topLevel = (levels: (keyof typeof levelRank)[]) => Math.max(...levels.map((l) => levelRank[l]));
@@ -61,7 +61,7 @@ const sortable = [
           >
             <td class="c-num">{pad(i)}</td>
             <td class="c-work">
-              <a class="row__link" href={`/work/${c.slug}/`} data-row-link data-astro-prefetch="viewport">
+              <a class="row__link" href={`${V2}/work/${c.slug}/`} data-row-link data-astro-prefetch="viewport">
                 <span class="row__title" data-hl>{c.title}</span>
                 <span class="row__arrow" aria-hidden="true">→</span>
               </a>

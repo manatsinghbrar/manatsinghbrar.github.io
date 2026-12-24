@@ -1,137 +1,169 @@
 ---
-import Base from '../layouts/Base.astro';
-import WorkTable from '../components/WorkTable.astro';
-import WritingTable from '../components/WritingTable.astro';
+// Home: one idea per screen, each acted out on the stage while its text stays pinned.
+import Site from '../layouts/Site.astro';
+import { notes } from '../data/notes';
 import { about, career, cases, record, site, stack } from '../data/site';
-import { articles } from '../data/writing';
+import { articles, formatDate, readMinutes } from '../data/writing';
 
-const writing = await articles();
-const LATEST = 3;
+const caseOf = (slug: string) => {
+  const found = cases.find((c) => c.slug === slug);
+  if (!found) throw new Error(`No case "${slug}" in site.ts`);
+  return found;
+};
+const bundle = caseOf('bundle');
+if (bundle.figure.kind !== 'area') throw new Error('The bundle case needs its before and after sizes');
+const big = [caseOf('streaming'), caseOf('data-table')];
+const more = ['build', 'threat-investigation', 'access', 'claude-code-workflows'].map(caseOf);
+const writing = (await articles()).slice(0, 4);
+const factScenes = ['education', 'awards', 'clients']; // what the stage draws for each of about.facts
+const [beforeHit, afterHit] = site.statement.split(site.statementHit);
 
-// The statement's key phrase is lit like a search hit: the table's language on the first frame.
-const hitAt = site.statement.indexOf(site.statementHit);
-const [before, rest] = hitAt < 0
-  ? [site.statement, '']
-  : [site.statement.slice(0, hitAt), site.statement.slice(hitAt + site.statementHit.length)];
+// The bundle story in four beats: site.ts facts, cut short enough to read while scrolling.
+const beats = [
+  { title: 'Shipped as it was written', text: 'Unminified, uncompressed, nothing stripped. Every analyst waited about 12 seconds before they could start work.' },
+  { title: 'Minify and compress', text: 'I fixed the pipeline first, so what shipped was minified and compressed with Brotli.' },
+  { title: 'Split the code', text: 'Then I lazy-loaded what nobody needs on the first screen.' },
+  { title: 'Shake out the rest', text: 'Tree shaking removed what was left. First load is now about two seconds.' },
+];
+const stats: Record<string, { n: string; of: string }[]> = {
+  bundle: [{ n: '10.4 MB', of: 'uncompressed, before' }, { n: '2.2 MB', of: 'uncompressed, after' }, { n: '~2 s', of: 'first load, was ~12 s' }],
+  streaming: [{ n: 'Millions', of: 'of records held in IndexedDB' }, { n: '50 to 100', of: 'rows read at a time' }],
+  'data-table': [{ n: '66', of: 'screens use it' }, { n: '64%', of: 'of its code is mine' }, { n: '4', of: 'other engineers adopted it' }],
+};
 ---
-<Base>
-  <section class="hero wrap" aria-labelledby="hero-title">
-    <div class="hero__top">
-      <div>
-        <h1 class="hero__title" id="hero-title" data-split="lines" data-intro>
-          {site.name}
-        </h1>
-        <p class="hero__meta" data-reveal="fade" data-intro data-delay="0.2">
-          {site.level} frontend engineer. Senior software engineer at {site.employer}, 3+ years of React and TypeScript.
-        </p>
-      </div>
-      <div class="hero__ctas" data-reveal="fade" data-intro data-delay="0.3">
-        <a class="cta" href={`mailto:${site.email}`}><span>Email me</span><span class="cta__arrow" aria-hidden="true">→</span></a>
-        <a class="cta cta--quiet" href={site.cv} target="_blank" rel="noopener noreferrer" data-astro-prefetch="false"><span>Resume<span class="sr-only"> (opens in a new tab)</span></span><span class="cta__arrow" aria-hidden="true">↗</span></a>
-        <button type="button" class="copy-email" data-copy-email={site.email} aria-live="polite">Copy email</button>
+<Site>
+  <section class="scene scene--hero" data-scene="hero">
+    <div class="pin">
+      <h1 class="hi">Hi, I’m {site.name.split(' ')[0]}.</h1>
+      <div class="body">
+        <p class="statement">{beforeHit}<mark>{site.statementHit}</mark>{afterHit}</p>
+        <p class="muted">{site.level} frontend engineer at {site.employer}. It’s <time data-clock>--:--</time> in {site.city}.</p>
+        <div class="ctas">
+          <a class="btn btn--ink" href={`mailto:${site.email}`}>Email me</a>
+          <button class="btn" type="button" data-copy={site.email}>Copy email</button>
+          <a class="btn only-phone" href={site.cv} target="_blank" rel="noopener noreferrer" data-astro-prefetch="false">Resume<span class="sr-only"> (opens in a new tab)</span></a>
+        </div>
       </div>
     </div>
-    <p class="hero__statement" data-split="lines" data-intro data-delay="0.1">
-      {before}{hitAt >= 0 && <mark class="hero__hit">{site.statementHit}</mark>}{rest}
-    </p>
   </section>
 
-  <section class="work wrap" id="work" aria-labelledby="work-title">
-    <div class="section-head">
-      <h2 class="h-l" id="work-title">Work</h2>
-      <p class="section-head__note">
-        {cases.length} pieces, all from production. Sort a column, search the stack, or open a row.
-      </p>
+  <section class="scene" id="work" style="--long: 270" data-scene="bundle" data-note={notes.bundle} data-note-end={notes.bundleEnd} aria-labelledby="bundle-title">
+    <div class="pin">
+      <h2 class="h2" id="bundle-title">{bundle.title}</h2>
+      <div class="body">
+        <ol class="list" role="list">
+          {beats.map((b) => <li data-step="bundle"><h3>{b.title}</h3><p class="more">{b.text}</p></li>)}
+        </ol>
+        <dl class="stats">{stats.bundle.map((s) => <div><dt>{s.of}</dt><dd>{s.n}</dd></div>)}</dl>
+        <a class="go" href={`/work/${bundle.slug}/`}>How I cut it <span aria-hidden="true">→</span></a>
+      </div>
     </div>
-    <WorkTable />
+  </section>
+
+  {big.map((c) => (
+    <section class="scene" style="--long: 210" data-scene={c.slug} data-note={notes[c.slug]} aria-labelledby={`${c.slug}-title`}>
+      <div class="pin">
+        <h2 class="h2" id={`${c.slug}-title`}>{c.title}</h2>
+        <div class="body">
+          <p class="text">{c.slug === 'streaming' ? c.summary : c.body[0].text[0]}</p>
+          <dl class="stats">{stats[c.slug].map((s) => <div><dt>{s.of}</dt><dd>{s.n}</dd></div>)}</dl>
+          <a class="go" href={`/work/${c.slug}/`}>Read the case<span class="sr-only">: {c.title}</span> <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="scene" style="--long: 350" data-scene="more" aria-labelledby="more-title">
+    <div class="pin">
+      <h2 class="h2" id="more-title">Also shipped</h2>
+      <ul class="list body" role="list">
+        {more.map((c) => (
+          <li data-step={c.slug} data-note={notes[c.slug]}>
+            <a href={`/work/${c.slug}/`}>
+              <h3>{c.title} <span aria-hidden="true">→</span></h3>
+              <p class="when">{c.result}</p>
+              <p class="more">{c.summary}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="scene" id="about" style="--long: 270" data-scene="career" aria-labelledby="career-title">
+    <div class="pin">
+      <h2 class="h2" id="career-title">Intern to senior, one company</h2>
+      <ol class="list body" role="list">
+        {[...career].reverse().map((c, i) => (
+          <li data-step={`career-${i}`}>
+            <h3>{c.role}</h3>
+            <p class="when">{c.when}</p>
+            <p class="more">{c.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="scene" style="--long: 150" data-scene="record" data-note={notes.record} aria-labelledby="record-title">
+    <div class="pin">
+      <h2 class="h2" id="record-title">Track record</h2>
+      <dl class="stats stats--grid body">{record.map((r) => <div><dt>{r.label}</dt><dd>{r.value}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="scene" style="--long: 250" data-scene="facts" aria-labelledby="facts-title">
+    <div class="pin">
+      <h2 class="h2" id="facts-title">Education, awards and clients</h2>
+      <ul class="list body" role="list">
+        {about.facts.map((f, i) => (
+          <li data-step={factScenes[i]} data-note={notes[factScenes[i]]}>
+            <h3>{f.k}</h3>
+            <p class="more">{f.v}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
 
   {writing.length > 0 && (
-    <section class="writing writing--home wrap" id="writing" aria-labelledby="writing-home-title">
-      <div class="section-head section-head--light">
-        <h2 class="h-l" id="writing-home-title">Writing</h2>
-        <p class="section-head__note">
-          Long-form write-ups of the work above.{writing.length > LATEST && <> <a class="case-back" href="/writing/">All {writing.length} articles</a></>}
-        </p>
+    <section class="scene" id="writing" style="--long: 230" data-scene="writing" aria-labelledby="writing-title">
+      <div class="pin">
+        <h2 class="h2" id="writing-title">Writing</h2>
+        <ul class="list body" role="list">
+          {writing.map((a) => (
+            <li data-step="writing">
+              <a href={`/writing/${a.id}/`}>
+                <h3 data-post>{a.data.title}</h3>
+                <p class="muted">{formatDate(a.data.date)} · {readMinutes(a.body)} min read</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a class="go" href="/writing/">All writing <span aria-hidden="true">→</span></a>
       </div>
-      <WritingTable items={writing.slice(0, LATEST)} caption="Latest articles, newest first. Each row opens the article." />
     </section>
   )}
 
-  <!-- Track record is the table's summary row: one framed strip, label over figure in each cell. -->
-  <section class="record wrap" id="record" aria-labelledby="record-title">
-    <div class="section-head section-head--light">
-      <h2 class="h-l" id="record-title">Track record</h2>
-      <p class="section-head__note">Totals since 2022, all at {site.employer}.</p>
-    </div>
-    <dl class="record__strip table-frame" data-reveal="up">
-      {record.map((r) => (
-        <div class="record__cell">
-          <dt class="record__label">{r.label}</dt>
-          <dd class="record__value">{r.value}</dd>
-        </div>
-      ))}
-    </dl>
-  </section>
-
-  <!-- Career in the work table's language: Dates / Role / Scope, same hover flood (no links). -->
-  <section class="career wrap" id="career" aria-labelledby="career-title">
-    <div class="section-head section-head--light">
-      <h2 class="h-l" id="career-title">Career</h2>
-      <p class="section-head__note">{career.length} roles, one company: intern to senior.</p>
-    </div>
-    <div class="table-frame" data-reveal="up">
-      <table class="career-table" role="table">
-        <caption class="sr-only">Career at {site.employer}, most recent role first.</caption>
-        <thead role="rowgroup">
-          <tr role="row">
-            <th scope="col" role="columnheader" class="c-dates">Dates</th>
-            <th scope="col" role="columnheader" class="c-role">Role</th>
-            <th scope="col" role="columnheader" class="c-scope">Scope</th>
-          </tr>
-        </thead>
-        <tbody role="rowgroup">
-          {career.map((c) => (
-            <tr class="career-row" role="row">
-              <td class="c-dates" role="cell">{c.when}</td>
-              <td class="c-role" role="cell">
-                <span class="career-row__role">{c.role}</span>
-                <span class="career-row__org">{site.employer}</span>
-              </td>
-              <td class="c-scope" role="cell"><span class="measure">{c.text}</span></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+  <section class="scene" style="--long: 300" data-scene="stack" aria-labelledby="stack-title">
+    <div class="pin">
+      <h2 class="h2" id="stack-title">What I work with</h2>
+      <ul class="list body" role="list">
+        {stack.map((s) => <li data-step="stack"><h3>{s.k}</h3><p class="more">{s.v.join(', ')}</p></li>)}
+      </ul>
     </div>
   </section>
 
-  <section class="about wrap" id="about" aria-labelledby="about-title">
-    <h2 class="h-l about__title" id="about-title" data-reveal="up">About</h2>
-    <div class="about__text">
-      {about.text.map((p) => <p data-split="lines">{p}</p>)}
+  <section class="scene scene--last" style="--long: 160" data-scene="contact" aria-labelledby="hello-title">
+    <div class="pin">
+      <h2 class="hi" id="hello-title">Say hi</h2>
+      <div class="body">
+        <p class="text">{site.seeking}</p>
+        <div class="ctas">
+          <a class="btn btn--ink" href={`mailto:${site.email}`}>{site.email}</a>
+          <a class="btn" href={site.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a>
+        </div>
+      </div>
     </div>
-    <dl class="about__facts">
-      {about.facts.map((f) => (
-        <div class="about__fact" data-reveal="up">
-          <dt>{f.k}</dt>
-          <dd>{f.v}</dd>
-        </div>
-      ))}
-    </dl>
   </section>
-
-  <section class="stack wrap" id="stack" aria-labelledby="stack-title">
-    <h2 class="h-l stack__title" id="stack-title">Stack</h2>
-    <dl class="stack__groups">
-      {stack.map((g) => (
-        <div class="stack__group" data-reveal="up">
-          <dt>{g.k}</dt>
-          <dd>
-            <ul role="list">{g.v.map((v) => <li>{v}</li>)}</ul>
-          </dd>
-        </div>
-      ))}
-    </dl>
-  </section>
-</Base>
+</Site>

@@ -25,3 +25,6 @@ src/content/writing/
 
 # Astro's generated types, content cache and dev logs.
 .astro/
+
+# Product and audience notes, local only.
+PRODUCT.md

@@ -1,76 +1,47 @@
 ---
+// A case: its own scene plays on the stage as the reader scrolls from Context to Outcome.
 import type { GetStaticPaths } from 'astro';
-import Base from '../../layouts/Base.astro';
-import Figure from '../../components/Figure.astro';
+import Site from '../../layouts/Site.astro';
+import { notes } from '../../data/notes';
 import { cases, whenOf, type Case } from '../../data/site';
 
 export const getStaticPaths = (() =>
   cases.map((c, i) => ({
     params: { slug: c.slug },
-    props: {
-      c,
-      index: i,
-      next: cases[(i + 1) % cases.length],
-      nextIndex: (i + 1) % cases.length,
-      prev: cases[(i - 1 + cases.length) % cases.length],
-    },
+    props: { c, next: cases[(i + 1) % cases.length], prev: cases[(i - 1 + cases.length) % cases.length] },
   }))) satisfies GetStaticPaths;
 
 interface Props {
   c: Case;
-  index: number;
   next: Case;
-  nextIndex: number;
   prev: Case;
 }
-const { c, index, next, nextIndex, prev } = Astro.props;
-const pad = (i: number) => String(i + 1).padStart(2, '0');
+const { c, next, prev } = Astro.props;
 ---
-<Base title={c.title} description={c.summary}>
-  <article class="case">
-    <header class="case-head" data-case-head>
-      <div class="wrap">
-        <a class="case-back" href="/#work" data-astro-prefetch="viewport">← All work</a>
-        <div class="case-head__row">
-          <p class="case-head__num">Row {pad(index)} of {String(cases.length).padStart(2, '0')}</p>
-          <h1 class="case-head__title" data-split="lines" data-intro>{c.title}</h1>
-        </div>
-        <dl class="case-head__meta" data-reveal="fade" data-intro data-delay="0.25">
-          <div><dt>Area</dt><dd>{c.area}</dd></div>
-          <div><dt>When</dt><dd>{whenOf(c.levels)}</dd></div>
-          <div><dt>Result</dt><dd class="case-head__result">{c.result}</dd></div>
-          <div class="case-head__stack"><dt>Stack</dt><dd>{c.stack.join('\u00a0· ')}</dd></div>
-        </dl>
-      </div>
+<Site title={c.title} description={c.summary}>
+  <article data-scene={c.slug} data-flow data-note={notes[c.slug]} data-note-end={notes[`${c.slug}End`]}>
+    <header class="part part--head">
+      <a class="back" href="/#work"><span aria-hidden="true">←</span> All work</a>
+      <h1 class="hi hi--page">{c.title}</h1>
+      <p class="statement">{c.summary}</p>
+      <dl class="facts">
+        <div><dt>Result</dt><dd class="when">{c.result}</dd></div>
+        <div><dt>Area</dt><dd>{c.area}</dd></div>
+        <div><dt>When</dt><dd>{whenOf(c.levels)}</dd></div>
+        <div><dt>Stack</dt><dd>{c.stack.join(', ')}</dd></div>
+      </dl>
     </header>
-
-    <div class="wrap case__body">
-      <p class="case__summary" data-reveal="up" data-intro data-delay="0.35">{c.summary}</p>
-      <div class="case__figure" data-reveal="up">
-        <Figure figure={c.figure} />
-      </div>
-      {c.body.map((s) => (
-        <section class="case__section" data-reveal="up">
-          <h2 class="case__heading">{s.heading}</h2>
-          <div class="case__text">
-            {s.text.map((p) => <p>{p}</p>)}
-          </div>
-        </section>
-      ))}
-    </div>
-
-    <nav class="wrap case-next" aria-label="More cases">
-      <p class="case-next__label">Next case</p>
-      <a class="case-next__row" href={`/work/${next.slug}/`} data-row-link data-row data-astro-prefetch="viewport">
-        <span class="case-next__num">{pad(nextIndex)}</span>
-        <span class="case-next__title">{next.title}</span>
-        <span class="case-next__result">{next.result}</span>
-        <span class="row__arrow" aria-hidden="true">→</span>
-      </a>
-      <p class="case-next__more">
-        <a class="case-back" href={`/work/${prev.slug}/`} data-astro-prefetch="viewport">← Previous: {prev.title}</a>
-        <a class="case-back" href="/#work">All work</a>
-      </p>
-    </nav>
+    {c.body.map((s) => (
+      <section class="part" data-place>
+        <h2 class="h2">{s.heading}</h2>
+        <div class="paras">{s.text.map((p) => <p class="text">{p}</p>)}</div>
+      </section>
+    ))}
   </article>
-</Base>
+
+  <nav class="next" aria-label="More cases" slot="after">
+    <p class="muted">Next case</p>
+    <a class="next__link" href={`/work/${next.slug}/`}><span class="h2">{next.title} <span class="arrow" aria-hidden="true">→</span></span><span class="when">{next.result}</span></a>
+    <a class="back" href={`/work/${prev.slug}/`}><span aria-hidden="true">←</span> Previous: {prev.title}</a>
+  </nav>
+</Site>

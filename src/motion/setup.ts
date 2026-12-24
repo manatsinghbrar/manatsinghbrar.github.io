@@ -7,7 +7,7 @@
 //   - Header (always visible): Bangalore clock, nav current-section underline, phone menu.
 import { ease, onPage, scrollToTarget, setShown, setTransition, tween, wait } from '../engine';
 import type { Transition } from '../engine/transition';
-import { site } from '../data/site';
+import { site, V2 } from '../data/site';
 import { registerTable } from './table';
 
 // ── Transition ───────────────────────────────────────────────────────────────────────────
@@ -24,7 +24,7 @@ let collapseSlug = '';
 // The path of the page on screen. On back/forward, `location` already holds the destination by
 // the time astro:before-preparation fires, so the page lifecycle tracks it instead.
 let here = '';
-const caseSlug = (path: string) => /^\/work\/([^/]+)\/?$/.exec(path)?.[1] ?? '';
+const caseSlug = (path: string) => /^\/v2\/work\/([^/]+)\/?$/.exec(path)?.[1] ?? '';
 
 function rememberRow(e: MouseEvent) {
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -95,7 +95,7 @@ const rowsTransition: Transition = {
   async leave(c) {
     const { rows, panel } = parts(c);
     const row = takeRow();
-    const slug = !row && nav?.to === '/' ? caseSlug(nav.from) : '';
+    const slug = !row && nav?.to === `${V2}/` ? caseSlug(nav.from) : '';
     const head = slug ? document.querySelector<HTMLElement>('[data-case-head]') : null;
     nav = null;
     if (row || head) {
@@ -132,7 +132,7 @@ const rowsTransition: Transition = {
       return;
     }
     if (mode === 'collapse') {
-      const link = document.querySelector<HTMLElement>(`a[data-row-link][href="/work/${CSS.escape(collapseSlug)}/"]`);
+      const link = document.querySelector<HTMLElement>(`a[data-row-link][href="${V2}/work/${CSS.escape(collapseSlug)}/"]`);
       const row = link?.closest<HTMLElement>('[data-row]');
       if (row) {
         // Browser back already restored the scroll position; the back link lands on #work, so
@@ -209,7 +209,7 @@ function initMenu() {
 
 // On the home page the nav underline follows the section crossing the middle of the screen.
 function initNavCurrent() {
-  if (location.pathname !== '/') return;
+  if (location.pathname !== `${V2}/`) return;
   const links = new Map<Element, HTMLAnchorElement>();
   document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((link) => {
     const section = document.getElementById(link.dataset.nav!);

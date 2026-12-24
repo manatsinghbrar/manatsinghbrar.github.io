@@ -5,7 +5,7 @@
 //   enter()                after the new page is in the DOM: init → enter animation → intro
 // Project code hooks in with onPage(fn): fn runs on every page load. Return a cleanup to undo
 // anything it set up (observers, listeners, timers).
-// This site has no loader, no WebGL and no cursor follower (DESIGN.md), so those lines are gone.
+// This site has no loader, no WebGL and no cursor follower (docs/DESIGN-v2.md), so those lines are gone.
 import { resetScroll } from './scroll';
 import { initReveals, type Reveals } from './reveal';
 import { playEnter, playLeave } from './transition';

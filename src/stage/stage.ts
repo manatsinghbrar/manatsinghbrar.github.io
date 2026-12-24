@@ -3,7 +3,7 @@
 import { createFigure } from './figure';
 import { createRenderer, place, type Renderer, type Rgb } from './gl';
 import { drawLabels, labelIndex, type Label } from './labels';
-import { blocksLeft, COUNT, poses, props, screensLit, type Ink, type Stop } from './scenes';
+import { blocksLeft, COUNT, poses, props, screensLit, tops, type Ink, type Stop } from './scenes';
 import { mountView } from './view';
 
 const hex = (h: string): Rgb => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as Rgb;
@@ -25,6 +25,7 @@ function start(root: HTMLElement, canvas: HTMLCanvasElement) {
 
   const caption = root.querySelector<HTMLElement>('[data-caption]');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const phone = matchMedia('(max-width: 900px)'); // the same width as in figure.css
 
   // A scene is a section taller than the screen whose text stays pinned while it scrolls past.
   // One marked data-flow is ordinary scrolling text instead (case pages): it runs from the top of the
@@ -46,6 +47,13 @@ function start(root: HTMLElement, canvas: HTMLCanvasElement) {
   let queued = 0;
   const pointer = { x: 0, y: 0 };
   const eye = { x: 0, y: 0, turn: 0 };
+  const WIDE = { fov: 0.57, look: 2.35 }; // the one shot that holds every scene
+  let shot: typeof WIDE | undefined;
+  /** Phones: zoom in until the scene's top, the front of the disc or its sides reach the edge. */
+  const closeUp = (stop: Stop, aspect: number) => {
+    const [up, down] = [Math.atan((tops[stop] - 4.9) / 17.6), -0.4]; // angles from a camera 4.9 high and 17.6 away
+    return { fov: Math.max(up - down, 2 * Math.atan(0.29 / aspect)), look: 4.9 + Math.tan((up + down) / 2) * 17.6 };
+  };
   // x y z w h d ry r g b glow
   const live = Array.from({ length: COUNT }, () => ({ v: new Array<number>(11).fill(0), round: false, label: undefined as Label | undefined, radius: 0.06 }));
   const figure = createFigure(1.3);
@@ -89,10 +97,15 @@ function start(root: HTMLElement, canvas: HTMLCanvasElement) {
     eye.x += ((snap ? 0 : pointer.x) - eye.x) * ease(3);
     eye.y += ((snap ? 0 : pointer.y) - eye.y) * ease(3);
     eye.turn += (p - 0.5 - eye.turn) * ease(4); // the camera drifts round as a story plays
-    // Pull back until the whole disc fits a narrow canvas.
-    const far = Math.max(1, 0.98 / (canvas.clientWidth / Math.max(1, canvas.clientHeight)));
+    const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+    const wanted = phone.matches ? closeUp(stop, aspect) : WIDE;
+    shot ??= { ...wanted };
+    shot.fov += (wanted.fov - shot.fov) * ease(4);
+    shot.look += (wanted.look - shot.look) * ease(4);
+    // Wide shot: pull back until the whole disc fits a narrow canvas.
+    const far = phone.matches ? 1 : Math.max(1, 0.98 / aspect);
     const angle = 0.13 + eye.turn * 0.16 + eye.x * 0.1;
-    gl.draw([Math.sin(angle) * 17.6 * far, (4.9 - eye.y * 0.8) * far, Math.cos(angle) * 17.6 * far], [0, 2.35, 0], 0.57, dark ? [0.34, 0.86, 0.9] : [0.62, 0.52, 0.1]);
+    gl.draw([Math.sin(angle) * 17.6 * far, (4.9 - eye.y * 0.8) * far, Math.cos(angle) * 17.6 * far], [0, shot.look, 0], shot.fov, dark ? [0.34, 0.86, 0.9] : [0.62, 0.52, 0.1]);
     if (!snap) request();
   }
   const request = () => { if (running && onScreen) queued ||= requestAnimationFrame(frame); };

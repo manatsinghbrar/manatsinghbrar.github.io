@@ -249,6 +249,13 @@ export const props: Record<Stop, Scene> = {
   },
 };
 
+/** The highest point each scene reaches. Phones frame the shot to it; wider screens use one shot for all. */
+export const tops: Record<Stop, number> = {
+  hero: 5, bundle: 7.3, streaming: 6.8, 'data-table': 5.8, build: 7.1, 'threat-investigation': 5.4, access: 6.4,
+  'claude-code-workflows': 5, 'career-0': 5.6, 'career-1': 6.3, 'career-2': 7.3,
+  record: 5, education: 5.3, awards: 5.2, clients: 5, stack: 7.2, writing: 5, contact: 5.2, lost: 4.8,
+};
+
 /** Arms: [forward, outward] in radians. 0 hangs down, forward 1.5 points ahead, 3.1 is overhead. */
 export type Pose = {
   x: number; y: number; z: number; ry: number; left: [number, number]; right: [number, number];

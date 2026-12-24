@@ -21,7 +21,7 @@ scroll plays the scene, forwards and backwards.
 1. Every number comes from the resume or an article. Compare like with like: both sizes uncompressed,
    or both compressed.
 2. No screenshots, mocks or redrawn UI of Privafy's product. Scenes use abstract blocks, tiles and props.
-3. The theme follows the system setting. The dark mode button in the header overrides it, and the choice
+3. The theme follows the system setting. The dark mode button in the header (in the menu on phones) overrides it, and the choice
    is kept in `localStorage.theme` until the reader switches back to the system's own theme.
 4. The plain / 3D switch stays in the header wherever both are possible.
 5. Square corners on everything in the page. Only the 3D objects are round.
@@ -74,7 +74,8 @@ labels above headings.
 - **Page:** at most 1320px wide, 32px side margins (20px on phones). Sticky header, 72px (60px on phones).
 - **3D version:** text on the left in 5 parts, stage on the right in 7. The stage sticks under the header.
 - **Phones (900px and under):** the stage sticks to the top 40% of the screen and the text scrolls
-  below it. The section links leave the header, so Resume becomes a button in the hero.
+  below it. The camera zooms in to fit each scene (`tops` in `scenes.ts`). The section links and the dark
+  mode button move into a Menu panel under the header; Resume is also a button in the hero.
 - **Plain version:** at most 1040px. Heading in the left third, content in the right two thirds, an ink
   rule above each section.
 - **Rules are 2px:** ink between sections, `--line` between items.
@@ -120,7 +121,7 @@ that melts into the page. The camera drifts slightly with the scroll and the mou
 jeans, off-white shoes, a watch and a yellow wristband. The moods are happy, calm, focus, surprise and
 strain. The look is settled: ask before changing the face or the outfit.
 
-**To add a scene:** add its key to `Stop`, `props` and `poses` in `scenes.ts`, put
+**To add a scene:** add its key to `Stop`, `props`, `tops` and `poses` in `scenes.ts`, put
 `data-scene="<key>"` on a section (or `data-step` on its items), set its length with `--long` (in
 svh), and add a caption to `notes.ts`. Some words on props are typed out in `labels.ts`; keep them in
 step with `site.ts`.

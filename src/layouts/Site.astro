@@ -44,14 +44,18 @@ const hasWriting = (await articles()).length > 0;
     <div class="sc" data-stage-root>
       <header class="top" id="top">
         <a class="top__name" href={home ? '#top' : '/'}>{site.name}</a>
-        <nav class="top__nav" aria-label="Main">
-          <a href={home ? '#work' : '/#work'} aria-current={path.startsWith('/work/') ? 'true' : undefined}>Work</a>
-          {hasWriting && <a href={home ? '#writing' : '/writing/'} aria-current={path === '/writing/' ? 'page' : path.startsWith('/writing/') ? 'true' : undefined}>Writing</a>}
-          <a href={home ? '#about' : '/#about'}>About</a>
-          <a href={site.cv} target="_blank" rel="noopener noreferrer" data-astro-prefetch="false">Resume<span class="sr-only"> (opens in a new tab)</span></a>
-        </nav>
-        <button class="theme" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        {/* One row on wide screens; on phones, a panel the Menu button opens. */}
+        <div class="top__menu" id="site-menu" popover>
+          <nav class="top__nav" aria-label="Main">
+            <a href={home ? '#work' : '/#work'} aria-current={path.startsWith('/work/') ? 'true' : undefined}>Work</a>
+            {hasWriting && <a href={home ? '#writing' : '/writing/'} aria-current={path === '/writing/' ? 'page' : path.startsWith('/writing/') ? 'true' : undefined}>Writing</a>}
+            <a href={home ? '#about' : '/#about'}>About</a>
+            <a href={site.cv} target="_blank" rel="noopener noreferrer" data-astro-prefetch="false">Resume<span class="sr-only"> (opens in a new tab)</span></a>
+          </nav>
+          <button class="theme" type="button" data-theme-toggle aria-pressed="false">Dark mode</button>
+        </div>
         <button class="view" type="button" data-view-toggle hidden><span data-view-name>Plain</span><span class="view__more"> version</span></button>
+        <button class="menu" type="button" popovertarget="site-menu">Menu</button>
       </header>
       <script is:inline>
         // Choose the view before first paint, so the page never jumps from one to the other.
@@ -110,6 +114,11 @@ const hasWriting = (await articles()).length > 0;
         setTheme(system.matches);
       });
       setTheme(isDark());
+
+      // Phone menu: the browser handles opening, Escape and taps outside; a link to this same page has to close it.
+      document.getElementById('site-menu').addEventListener('click', (e) => {
+        if (e.target.closest('a') && e.currentTarget.matches(':popover-open')) e.currentTarget.hidePopover();
+      });
 
       // Copy email: any [data-copy] button; falls back to the label staying put if clipboard is blocked.
       document.addEventListener('click', async (e) => {

@@ -63,8 +63,7 @@ Results in figures (the "after" square, bar, cells, final step, store node) are 
 with an ink outline (the user found solid ink too heavy there); this is the one at-rest use of
 yellow. Text on them is `--c-on-hit`. The footer finale inverts to ink ground. No other colour.
 
-**Dark appearance** (header toggle, light by default; the system setting is deliberately not
-followed, at the author's request; the choice is kept in localStorage): ground `#0F1115`, surface `#171A20`,
+**Dark appearance** (follows the system since 2026-12-25; the header toggle overrides it, kept in localStorage): ground `#0F1115`, surface `#171A20`,
 ink `#E6E8EC` (15.4:1), muted `#9AA1AD` (7.3:1), line `#2B3039`, footer `#08090C` (stays the
 darkest ground instead of flipping light). Hit is unchanged. Increase Contrast has its own
 values in both appearances (`tokens.css`).

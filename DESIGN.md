@@ -21,8 +21,8 @@ scroll plays the scene, forwards and backwards.
 1. Every number comes from the resume or an article. Compare like with like: both sizes uncompressed,
    or both compressed.
 2. No screenshots, mocks or redrawn UI of Privafy's product. Scenes use abstract blocks, tiles and props.
-3. Dark mode is a header toggle. Light is the default, the system setting is not followed, and the
-   choice is kept in `localStorage.theme`.
+3. The theme follows the system setting. The dark mode button in the header overrides it, and the choice
+   is kept in `localStorage.theme` until the reader switches back to the system's own theme.
 4. The plain / 3D switch stays in the header wherever both are possible.
 5. Square corners on everything in the page. Only the 3D objects are round.
 6. No loader, and no text hidden until a scroll event. In 3D, the waiting steps of a list still show

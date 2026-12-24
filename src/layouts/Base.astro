@@ -28,16 +28,16 @@ const { title, description, image, noindex = true, article } = Astro.props; // s
     <meta name="color-scheme" content="light" />
     <link rel="preload" href="/fonts/supreme-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/supreme-500-normal.woff2" as="font" type="font/woff2" crossorigin />    <!-- Before first paint: flag JS + motion so hidden-until-revealed states never flash, and
-         apply a stored dark theme (light is the default; see src/motion/theme.ts). -->
+         apply the theme (the system's, or the stored choice; see src/motion/theme.ts). -->
     <script is:inline define:vars={{ barDark: BAR.dark }}>
       document.documentElement.classList.add('js');
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
-      try {
-        if (localStorage.getItem('theme') === 'dark') {
-          document.documentElement.dataset.theme = 'dark';
-          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barDark);
-        }
-      } catch {}
+      let theme;
+      try { theme = localStorage.getItem('theme'); } catch {}
+      if (theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.dataset.theme = 'dark';
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barDark);
+      }
     </script>
     <ClientRouter fallback="swap" />
   </head>

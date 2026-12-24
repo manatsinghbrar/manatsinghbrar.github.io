@@ -31,12 +31,12 @@ const hasWriting = (await articles()).length > 0;
     <meta name="theme-color" content={bar.light} />
     <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline define:vars={{ bar }}>
-      try {
-        if (localStorage.getItem('theme') === 'dark') {
-          document.documentElement.dataset.theme = 'dark';
-          document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar.dark);
-        }
-      } catch {}
+      let theme;
+      try { theme = localStorage.getItem('theme'); } catch {}
+      if (theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.dataset.theme = 'dark';
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar.dark);
+      }
     </script>
   </head>
   <body>
@@ -89,21 +89,27 @@ const hasWriting = (await articles()).length > 0;
       import '../stage/stage';
     </script>
     <script is:inline define:vars={{ bar }}>
-      // Theme toggle: any [data-theme-toggle] button. Storage can throw; the choice still holds for this visit.
-      const sync = () => {
-        const dark = document.documentElement.dataset.theme === 'dark';
+      // Theme: follows the system until the reader presses a [data-theme-toggle] button. Pressing it back to
+      // the system's own theme follows the system again. Storage can throw; the choice still holds for this visit.
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const setTheme = (dark) => {
+        if (dark) document.documentElement.dataset.theme = 'dark';
+        else delete document.documentElement.dataset.theme;
         document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(dark)));
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? bar.dark : bar.light);
       };
+      const isDark = () => document.documentElement.dataset.theme === 'dark';
       document.addEventListener('click', (e) => {
         if (!e.target.closest?.('[data-theme-toggle]')) return;
-        const dark = document.documentElement.dataset.theme !== 'dark';
-        if (dark) document.documentElement.dataset.theme = 'dark';
-        else delete document.documentElement.dataset.theme;
-        try { dark ? localStorage.setItem('theme', 'dark') : localStorage.removeItem('theme'); } catch {}
-        sync();
+        const dark = !isDark();
+        setTheme(dark);
+        try { dark === system.matches ? localStorage.removeItem('theme') : localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
       });
-      sync();
+      system.addEventListener('change', () => {
+        try { if (localStorage.getItem('theme')) return; } catch {}
+        setTheme(system.matches);
+      });
+      setTheme(isDark());
 
       // Copy email: any [data-copy] button; falls back to the label staying put if clipboard is blocked.
       document.addEventListener('click', async (e) => {

@@ -76,8 +76,9 @@ labels above headings.
 - **Phones (900px and under):** the stage sticks to the top 40% of the screen, less 24px for the header's
   second row, and the text scrolls below it. The camera zooms in to fit each scene (`tops` in `scenes.ts`).
   The section links and Resume are always visible in a row under the name.
-- **Header:** links first, then the two settings (dark mode, plain / 3D) as plain text, not boxed buttons. A short
-  2px ink rule separates the two groups; on phones the settings sit beside the name instead.
+- **Header:** links first, then the two settings (dark mode, plain / 3D) as plain `--muted` text, not boxed buttons.
+  A short 2px ink rule separates the two groups. On phones the settings sit beside the name instead, and a 2px `--line`
+  rule closes the header.
 - **Plain version:** at most 1040px. Heading in the left third, content in the right two thirds, an ink
   rule above each section.
 - **Rules are 2px:** ink between sections, `--line` between items.

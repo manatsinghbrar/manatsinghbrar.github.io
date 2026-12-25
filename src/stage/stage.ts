@@ -110,6 +110,24 @@ function start(root: HTMLElement, canvas: HTMLCanvasElement) {
   }
   const request = () => { if (running && onScreen) queued ||= requestAnimationFrame(frame); };
 
+  // Text taller than its space must scroll that much further before it pins. Measured with each step open,
+  // so the text does not jump between steps.
+  let measured = '';
+  function measure() {
+    if (!running) return;
+    const size = `${innerWidth} ${getComputedStyle(sections[0].pin).minHeight}`;
+    if (size === measured) return; // a phone's address bar sliding away also fires resize
+    measured = size;
+    for (const { el, pin, steps } of sections) {
+      if (el.hasAttribute('data-flow')) continue;
+      const on = steps.findIndex((s) => s.classList.contains('is-on'));
+      const open = (i: number) => steps.forEach((s, n) => s.classList.toggle('is-on', n === i));
+      const heights = (steps.length ? steps : [pin]).map((_, i) => { open(i); return pin.offsetHeight; });
+      open(on);
+      el.style.setProperty('--over', `${Math.max(0, Math.max(...heights) - parseFloat(getComputedStyle(pin).minHeight))}px`);
+    }
+  }
+
   function read() {
     if (!running) return;
     const line = innerHeight * 0.55;
@@ -141,7 +159,8 @@ function start(root: HTMLElement, canvas: HTMLCanvasElement) {
 
   new IntersectionObserver((entries) => { onScreen = entries[entries.length - 1].isIntersecting; request(); }).observe(canvas);
   addEventListener('scroll', read, { passive: true });
-  addEventListener('resize', read);
+  addEventListener('resize', () => { measure(); read(); });
+  document.fonts.ready.then(() => { measured = ''; measure(); read(); });
   addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse') return;
     pointer.x = (e.clientX / innerWidth) * 2 - 1;
@@ -156,7 +175,7 @@ function start(root: HTMLElement, canvas: HTMLCanvasElement) {
   return {
     run(on: boolean) {
       running = on;
-      if (on) read();
+      if (on) { measure(); read(); }
       else { cancelAnimationFrame(queued); queued = 0; }
     },
   };

@@ -21,7 +21,7 @@ scroll plays the scene, forwards and backwards.
 1. Every number comes from the resume or an article. Compare like with like: both sizes uncompressed,
    or both compressed.
 2. No screenshots, mocks or redrawn UI of Privafy's product. Scenes use abstract blocks, tiles and props.
-3. The theme follows the system setting. The dark mode button in the header (in the menu on phones) overrides it, and the choice
+3. The theme follows the system setting. The dark mode button in the header overrides it, and the choice
    is kept in `localStorage.theme` until the reader switches back to the system's own theme.
 4. The plain / 3D switch stays in the header wherever both are possible.
 5. Square corners on everything in the page. Only the 3D objects are round.
@@ -71,11 +71,13 @@ labels above headings.
 
 ## Layout
 
-- **Page:** at most 1320px wide, 32px side margins (20px on phones). Sticky header, 72px (60px on phones).
+- **Page:** at most 1320px wide, 32px side margins (20px on phones). Sticky header, 72px (84px in two rows on phones).
 - **3D version:** text on the left in 5 parts, stage on the right in 7. The stage sticks under the header.
-- **Phones (900px and under):** the stage sticks to the top 40% of the screen and the text scrolls
-  below it. The camera zooms in to fit each scene (`tops` in `scenes.ts`). The section links and the dark
-  mode button move into a Menu panel under the header; Resume is also a button in the hero.
+- **Phones (900px and under):** the stage sticks to the top 40% of the screen, less 24px for the header's
+  second row, and the text scrolls below it. The camera zooms in to fit each scene (`tops` in `scenes.ts`).
+  The section links and Resume are always visible in a row under the name.
+- **Header:** links first, then the two settings (dark mode, plain / 3D) as plain text, not boxed buttons. A short
+  2px ink rule separates the two groups; on phones the settings sit beside the name instead.
 - **Plain version:** at most 1040px. Heading in the left third, content in the right two thirds, an ink
   rule above each section.
 - **Rules are 2px:** ink between sections, `--line` between items.
